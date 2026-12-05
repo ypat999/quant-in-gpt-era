@@ -88,5 +88,5 @@ def write_catalog(path: str | Path | None = None) -> Path:
     target = Path(path) if path else Path(__file__).resolve().parents[3] / "catalog" / "alpha158.csv"
     target.parent.mkdir(parents=True, exist_ok=True)
     frame = alpha158_catalog()
-    frame.to_csv(target, index=False, encoding="utf-8-sig")
+    frame.to_csv(target, index=False, encoding="utf-8", lineterminator="\n")
     return target

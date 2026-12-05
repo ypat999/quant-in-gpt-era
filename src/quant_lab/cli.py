@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
         paths = [write_alpha101(), write_alpha158(), write_jkp(), write_strategies()]
         summary = _coverage()
         summary_path = Path(__file__).resolve().parents[2] / "catalog" / "coverage_summary.json"
-        summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         for path in paths:
             print(path)
         print(summary_path)
