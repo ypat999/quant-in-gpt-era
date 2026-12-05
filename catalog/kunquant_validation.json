@@ -1,0 +1,47 @@
+{
+  "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26100-SP0",
+  "kunquant_import": "ok",
+  "result": "pass",
+  "outputs": {
+    "alpha006": [
+      180,
+      8
+    ],
+    "alpha012": [
+      180,
+      8
+    ],
+    "alpha041": [
+      180,
+      8
+    ],
+    "alpha054": [
+      180,
+      8
+    ]
+  },
+  "comparisons": {
+    "alpha006": {
+      "common_finite": 1440,
+      "max_abs_diff": 1.3364000550630806e-07,
+      "correlation": 0.9999999999999974
+    },
+    "alpha012": {
+      "common_finite": 1432,
+      "max_abs_diff": 0.0,
+      "correlation": 0.9999999999999999
+    },
+    "alpha041": {
+      "common_finite": 1440,
+      "max_abs_diff": 0.0,
+      "correlation": 1.0
+    },
+    "alpha054": {
+      "common_finite": 1440,
+      "max_abs_diff": 1.8351749753175994e-07,
+      "correlation": 0.9999999999598127
+    }
+  },
+  "kunquant_version": "0.1.12"
+}

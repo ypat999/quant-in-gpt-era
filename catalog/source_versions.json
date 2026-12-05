@@ -1,0 +1,28 @@
+{
+    "kunquant":  {
+                     "repository":  "https://github.com/Menooker/KunQuant",
+                     "branch":  "main",
+                     "commit":  "15788ccc4798bca99d0f6737079179d03ce0f8f3",
+                     "fetched_at":  "2026-12-05T04:08:12.1724482Z",
+                     "license":  "Apache-2.0",
+                     "files":  [
+                                   "third_party/KunQuant/Alpha101.py",
+                                   "third_party/KunQuant/Alpha158.py"
+                               ]
+                 },
+    "jkp":  {
+                "repository":  "https://github.com/bkelly-lab/jkp-data",
+                "branch":  "main",
+                "commit":  "8477adf3071e5e79bcae18d0c11e2cf2fd1f84be",
+                "fetched_at":  "2026-12-05T04:08:12.1769578Z",
+                "license":  "MIT code; data terms separate",
+                "v0_tables":  [
+                                  "catalog/source_jkp_v0_directions.csv",
+                                  "catalog/source_jkp_v0_clusters.csv"
+                              ]
+            },
+    "strategies_151":  {
+                           "bibliographic_source":  "https://www.gbv.de/dms/zbw/103108505X.pdf",
+                           "note":  "Publisher TOC used for numbered main sections; no PDF committed"
+                       }
+}

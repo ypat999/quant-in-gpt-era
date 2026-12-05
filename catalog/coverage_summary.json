@@ -1,0 +1,30 @@
+{
+  "alpha101": {
+    "total": 101,
+    "status": {
+      "implemented_pandas": 82,
+      "blocked_definition": 19
+    }
+  },
+  "alpha158": {
+    "total": 174,
+    "status": {
+      "implemented_pandas": 174
+    }
+  },
+  "jkp153": {
+    "total": 153,
+    "status": {
+      "blocked_data": 122,
+      "implemented_daily_approximation": 21,
+      "adapter_ready": 10
+    }
+  },
+  "strategies151": {
+    "total": 151,
+    "status": {
+      "blocked_data": 127,
+      "implemented_synthetic": 24
+    }
+  }
+}

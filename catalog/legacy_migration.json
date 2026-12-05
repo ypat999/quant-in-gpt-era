@@ -1,0 +1,112 @@
+[
+    {
+        "original":  "2.1.3巴菲特.py",
+        "current":  "strategies\\legacy\\2.1.3巴菲特.py",
+        "compatibility_entry":  "2.1.3巴菲特.py"
+    },
+    {
+        "original":  "2.3.1rsrs_backtest.py",
+        "current":  "strategies\\legacy\\2.3.1rsrs_backtest.py",
+        "compatibility_entry":  "2.3.1rsrs_backtest.py"
+    },
+    {
+        "original":  "2.3.4打板量化strategy.py",
+        "current":  "strategies\\legacy\\2.3.4打板量化strategy.py",
+        "compatibility_entry":  "2.3.4打板量化strategy.py"
+    },
+    {
+        "original":  "2.4.1peter_lynch_strategy.py",
+        "current":  "strategies\\legacy\\2.4.1peter_lynch_strategy.py",
+        "compatibility_entry":  "2.4.1peter_lynch_strategy.py"
+    },
+    {
+        "original":  "3.5.5millen_kamp_strategy.py",
+        "current":  "strategies\\legacy\\3.5.5millen_kamp_strategy.py",
+        "compatibility_entry":  "3.5.5millen_kamp_strategy.py"
+    },
+    {
+        "original":  "4.2.3cta_dual_thrust_strategy.py",
+        "current":  "strategies\\legacy\\4.2.3cta_dual_thrust_strategy.py",
+        "compatibility_entry":  "4.2.3cta_dual_thrust_strategy.py"
+    },
+    {
+        "original":  "4.2.4fof_strategy.py",
+        "current":  "strategies\\legacy\\4.2.4fof_strategy.py",
+        "compatibility_entry":  "4.2.4fof_strategy.py"
+    },
+    {
+        "original":  "candlestick_talib_analysis.py",
+        "current":  "strategies\\experimental\\candlestick_talib_analysis.py",
+        "compatibility_entry":  "candlestick_talib_analysis.py"
+    },
+    {
+        "original":  "cnn_backtrader_strategy.py",
+        "current":  "strategies\\ml\\cnn_backtrader_strategy.py",
+        "compatibility_entry":  "cnn_backtrader_strategy.py"
+    },
+    {
+        "original":  "Kronos_predict.py",
+        "current":  "strategies\\ml\\Kronos_predict.py",
+        "compatibility_entry":  "Kronos_predict.py"
+    },
+    {
+        "original":  "lstm_backtrader_strategy.py",
+        "current":  "strategies\\ml\\lstm_backtrader_strategy.py",
+        "compatibility_entry":  "lstm_backtrader_strategy.py"
+    },
+    {
+        "original":  "lstm_signal_detection.py",
+        "current":  "strategies\\ml\\lstm_signal_detection.py",
+        "compatibility_entry":  "lstm_signal_detection.py"
+    },
+    {
+        "original":  "model_trainer_lgbm.py",
+        "current":  "strategies\\ml\\model_trainer_lgbm.py",
+        "compatibility_entry":  "model_trainer_lgbm.py"
+    },
+    {
+        "original":  "model_training_lstm.py",
+        "current":  "strategies\\ml\\model_training_lstm.py",
+        "compatibility_entry":  "model_training_lstm.py"
+    },
+    {
+        "original":  "model_training_lstm_gpu.py",
+        "current":  "strategies\\ml\\model_training_lstm_gpu.py",
+        "compatibility_entry":  "model_training_lstm_gpu.py"
+    },
+    {
+        "original":  "model_training_lstm_pytorch.py",
+        "current":  "strategies\\ml\\model_training_lstm_pytorch.py",
+        "compatibility_entry":  "model_training_lstm_pytorch.py"
+    },
+    {
+        "original":  "realtime_monitor.py",
+        "current":  "strategies\\experimental\\realtime_monitor.py",
+        "compatibility_entry":  "realtime_monitor.py"
+    },
+    {
+        "original":  "rsrs_strategy_2_3_1.py",
+        "current":  "strategies\\legacy\\rsrs_strategy_2_3_1.py",
+        "compatibility_entry":  "rsrs_strategy_2_3_1.py"
+    },
+    {
+        "original":  "stock_cnn.py",
+        "current":  "strategies\\ml\\stock_cnn.py",
+        "compatibility_entry":  "stock_cnn.py"
+    },
+    {
+        "original":  "supervised_strategy_4_3_1.py",
+        "current":  "strategies\\ml\\supervised_strategy_4_3_1.py",
+        "compatibility_entry":  "supervised_strategy_4_3_1.py"
+    },
+    {
+        "original":  "test_新高双顶.py",
+        "current":  "strategies\\experimental\\test_新高双顶.py",
+        "compatibility_entry":  "test_新高双顶.py"
+    },
+    {
+        "original":  "unsupervised_backtrader_strategy_4_3_2.py",
+        "current":  "strategies\\ml\\unsupervised_backtrader_strategy_4_3_2.py",
+        "compatibility_entry":  "unsupervised_backtrader_strategy_4_3_2.py"
+    }
+]

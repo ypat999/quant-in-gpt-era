@@ -4,31 +4,58 @@ __pycache__/
 *.pyo
 *.pyd
 *.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
 dist/
 build/
+.venv/
+venv/
 
-# IDE
+# IDE / local agent state
 .vscode/
 .idea/
+.trae/
 
-# Data files
-data/
+# Local data: root data/ is often an external junction; never commit cached CSVs.
+# Leading slash is required so src/quant_lab/data remains versioned source.
+/data/
 *.csv
-*.json
+*.parquet
+*.h5
+*.hdf5
 
-# Model files
+# Curated source/coverage tables are small and must be versioned.
+!catalog/
+!catalog/*.csv
+!catalog/*.json
+
+# Generated research outputs
+artifacts/
+runs/
+*.log
+data_feed/update_log.txt
+
+# Models
 models/
 *.pth
 *.pkl
+*.joblib
 *.h5
+*.keras
 
-# Large files
-*.epub
-
-# Environment
+# Secrets and local configuration
 .env
-venv/
-.venv/
+.env.*
+!.env.example
+proxy.txt
+*credentials*
+*secret*
+
+# Large documents and third-party archives
+*.epub
+*.pdf
+*.zip
 
 # OS
 Thumbs.db
