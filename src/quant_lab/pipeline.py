@@ -43,21 +43,62 @@ def read_code_list(path: str | Path, limit: int | None = None) -> list[str]:
     return codes[:limit] if limit else codes
 
 
+def _ic_weighted_signal(dates: pd.DatetimeIndex, columns: pd.Index,
+                        signal_dates: pd.DatetimeIndex, factor_panels: dict[str, pd.DataFrame],
+                        weights: pd.Series) -> pd.DataFrame:
+    signal = pd.DataFrame(np.nan, index=dates, columns=columns)
+    for date in signal_dates:
+        score = pd.Series(0.0, index=columns)
+        valid_names = pd.Series(0, index=columns, dtype=int)
+        used = 0
+        for name, weight in weights.items():
+            panel = factor_panels.get(name)
+            if panel is None or date not in panel.index:
+                continue
+            cross = panel.loc[date].reindex(columns)
+            std = cross.std()
+            if not np.isfinite(std) or std <= 1e-12:
+                continue
+            standardized = (cross - cross.mean()) / std
+            valid = standardized.notna()
+            score = score.add(standardized.fillna(0) * float(weight), fill_value=0)
+            valid_names += valid.astype(int)
+            used += 1
+        if used:
+            score = score.where(valid_names > 0)
+            signal.loc[date] = score.replace(0, np.nan)
+    return signal
+
+
 def run_research(settings: Settings, codes: list[str], start: str, end: str,
                  horizon: int = 5, n_stocks: int = 10, rebalance: int = 5,
                  output_dir: str | Path | None = None, max_alpha101: int = 20,
                  alpha101_names: list[str] | None = None,
-                 factor_sets: list[str] | None = None) -> dict:
+                 factor_sets: list[str] | None = None,
+                 external_data_dir: str | Path | None = None,
+                 strict_pit: bool = False,
+                 selected_factors: list[str] | None = None,
+                 random_seed: int | None = None,
+                 sampling_audit: dict | None = None) -> dict:
     started = time.time()
+    out = Path(output_dir) if output_dir else settings.artifacts_dir / "latest_research"
+    out.mkdir(parents=True, exist_ok=True)
     data = load_panel(settings.data.dir, codes, start=start, end=end)
     print(f"[research] loaded {data['close'].shape} in {time.time() - started:.1f}s", flush=True)
     close = data["close"]
     if close.empty or len(close.index) < 80:
         raise ValueError(f"not enough local data in {settings.data.dir} for {len(codes)} codes")
     factor_panels = {}
-    selected_sets = set(factor_sets or ["legacy"])
+    factor_errors: dict[str, str] = {}
+    from .data.external import load_external_panels
+    from .factors.registry import compute_named_factors
+    external, external_audit = load_external_panels(external_data_dir, close.index, close.columns)
+    data.update(external)
+    selected_sets = set(factor_sets or ([] if selected_factors else ["legacy"]))
     if "all" in selected_sets:
-        selected_sets = {"legacy", "a_share50"}
+        selected_sets = {"legacy", "a_share50", "unusual50"}
+    if selected_factors:
+        selected_sets.add("explicit")
     pool_threshold = None
     if "a_share50_dedup095" in selected_sets and "a_share50_dedup090" in selected_sets:
         raise ValueError("choose only one dedup pool per research run")
@@ -68,6 +109,12 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
             selected_sets.add("a_share50_pool")
             pool_threshold = threshold
     run_legacy = "legacy" in selected_sets or pool_threshold is not None
+    if "explicit" in selected_sets:
+        explicit, explicit_errors = compute_named_factors(
+            data, selected_factors or [], strict=strict_pit,
+            progress=lambda message: print(f"[factors] {message}", flush=True))
+        factor_panels.update(explicit)
+        factor_errors.update(explicit_errors)
     if run_legacy and (max_alpha101 > 0 or alpha101_names):
         try:
             from .factors.alpha101 import _NAMES
@@ -99,7 +146,8 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
             "KMID", "KLEN", "ROC5", "ROC20", "MA5", "MA20", "STD20", "RSV20",
             "CORR20", "CORD20", "CNTP20", "SUMP20", "VMA20", "VSTD20",
         ]
-    selected158 += sorted(name for name in legacy_representatives if name not in selected158)
+    if pool_threshold is not None:
+        selected158 += sorted(name for name in legacy_representatives if name not in selected158)
     if selected158:
         try:
             factor_panels.update(compute_alpha158(data, names=selected158))
@@ -108,6 +156,13 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
             if missing_reps:
                 raise RuntimeError(f"required dedup Alpha158 representatives failed {missing_reps}: {exc}") from exc
             print(f"Alpha158 skipped: {type(exc).__name__}: {exc}")
+    if "unusual50" in selected_sets:
+        from .factors.a_share_unusual import CANDIDATE_NAMES
+        unusual, unusual_errors = compute_named_factors(data, CANDIDATE_NAMES, strict=strict_pit)
+        factor_panels.update(unusual)
+        factor_errors.update(unusual_errors)
+        for name, message in unusual_errors.items():
+            print(f"Unusual50 {name} skipped: {message}")
     if "a_share50" in selected_sets or "a_share50_pool" in selected_sets:
         from .factors.a_share import compute_a_share_50
         selected_new = None
@@ -120,7 +175,24 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
         for name, message in errors.items():
             print(f"A-share50 {name} skipped: {message}")
     if not factor_panels:
-        raise ValueError("no factors computed")
+        coverage = pd.DataFrame([
+            {"factor": name, "observations": 0, "dates_with_values": 0,
+             "coverage_ratio": 0.0, "ic_days": 0,
+             "real_data_status": "blocked_missing_inputs", "skip_reason": reason}
+            for name, reason in sorted(factor_errors.items())
+        ])
+        coverage.to_csv(out / "factor_coverage.csv", index=False, encoding="utf-8-sig")
+        metadata = {"blocked": True, "factor_count": 0, "factor_errors": factor_errors,
+                    "external_data": external_audit, "strict_pit": bool(strict_pit),
+                    "codes": list(close.columns), "start": str(close.index.min().date()),
+                    "end": str(close.index.max().date()), "code_version": _git_revision(settings.project_root),
+                    "random_seed": random_seed, "sampling_audit": sampling_audit or {},
+                    "selected_factors": selected_factors or []}
+        (out / "run_metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2, default=str),
+                                              encoding="utf-8")
+        print(f"[research] no factors computed; blocked report: {out}")
+        return {"output_dir": str(out), "metrics": {}, "factor_count": 0,
+                "blocked": True, "factor_errors": factor_errors}
     print(f"[research] computed {len(factor_panels)} factors in {time.time() - started:.1f}s", flush=True)
     future = open_to_open_returns(data.get("open", close), horizon, data.get("volume"))
     summary, ic_details = evaluate_factors(factor_panels, future, min_samples=max(3, min(10, len(close.columns) // 3)))
@@ -152,26 +224,9 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
         # Deterministic composite fitted ONLY on the training interval.
         weights = train_summary.set_index("factor")["ic_mean"].dropna()
         weights = weights[weights > 0]
-        signal = pd.DataFrame(np.nan, index=dates, columns=close.columns)
-        total = 0
-        for date in test_signal_dates:
-            score = pd.Series(0.0, index=close.columns)
-            used = 0
-            for name, weight in weights.items():
-                panel = factor_panels.get(name)
-                if panel is None or date not in panel.index:
-                    continue
-                cross = panel.loc[date].reindex(close.columns)
-                std = cross.std()
-                if not np.isfinite(std) or std <= 1e-12:
-                    continue
-                standardized = (cross - cross.mean()) / std
-                score = score.add(standardized.fillna(0) * float(weight), fill_value=0)
-                used += 1
-            if used:
-                signal.loc[date] = score.replace(0, np.nan)
-                total += used
-        if not total:
+        signal = _ic_weighted_signal(dates, close.columns, test_signal_dates,
+                                     factor_panels, weights)
+        if weights.empty or not signal.loc[test_signal_dates].notna().any().any():
             print("no positive training-IC composite; backtest has no positions")
     opens = data.get("open", close)
     backtest = LongOnlyBacktest(settings.backtest, n_stocks=n_stocks, rebalance_period=rebalance,
@@ -182,8 +237,6 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
     metrics = compute_metrics(test_equity if len(test_equity) > 2 else result["equity"])
     metrics_full = compute_metrics(result["equity"])
     print(f"[research] backtest finished in {time.time() - started:.1f}s", flush=True)
-    out = Path(output_dir) if output_dir else settings.artifacts_dir / "latest_research"
-    out.mkdir(parents=True, exist_ok=True)
     summary.to_csv(out / "ic_summary.csv", index=False, encoding="utf-8-sig")
     ic_details.to_csv(out / "ic_daily.csv", encoding="utf-8-sig")
     coverage_rows = []
@@ -195,6 +248,15 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
             "coverage_ratio": float(values.notna().sum().sum() / values.size) if values.size else 0,
             "ic_days": int(ic_details[name].notna().sum()) if name in ic_details else 0,
             "real_data_status": "verified_real_data" if values.notna().any().any() else "no_valid_window_in_sample",
+            "skip_reason": factor_errors.get(name, ""),
+        })
+    for name, reason in factor_errors.items():
+        if name in factor_panels:
+            continue
+        coverage_rows.append({
+            "factor": name, "observations": 0, "dates_with_values": 0,
+            "coverage_ratio": 0.0, "ic_days": 0,
+            "real_data_status": "blocked_missing_inputs", "skip_reason": reason,
         })
     pd.DataFrame(coverage_rows).to_csv(out / "factor_coverage.csv", index=False, encoding="utf-8-sig")
     result["equity"].to_csv(out / "equity.csv", encoding="utf-8-sig")
@@ -205,7 +267,9 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
         "source_versions": json.loads((settings.project_root / "catalog" / "source_versions.json").read_text(encoding="utf-8-sig")) if (settings.project_root / "catalog" / "source_versions.json").exists() else {},
         "python": platform.python_version(),
         "data_dir": str(settings.data.dir), "start": start, "end": end,
-        "requested_codes": len(codes), "available_codes": int(close.shape[1]),
+        "requested_codes": len(codes), "codes": list(close.columns),
+        "random_seed": random_seed, "sampling_audit": sampling_audit or {},
+        "factor_sets": sorted(selected_sets), "selected_factors": selected_factors or [],
         "date_range": [str(dates.min().date()), str(dates.max().date())],
         "horizon": horizon, "n_stocks": n_stocks, "rebalance": rebalance,
         "train_dates": [str(train_dates.min().date()), str(train_dates.max().date())] if len(train_dates) else [],
@@ -216,6 +280,9 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
         "factor_count": len(factor_panels), "metrics": metrics, "metrics_full_period": metrics_full,
         "metric_window": "test_signal_dates_with_complete_labels" if len(test_equity) > 2 else "full_period_fallback",
         "costs": settings.backtest.__dict__,
+        "external_data": external_audit,
+        "strict_pit": bool(strict_pit),
+        "factor_errors": factor_errors,
         "code_version": _git_revision(settings.project_root),
         "notes": ["T日信号，下一交易日开盘成交；信号使用当日及历史数据。",
                   "前复权缓存可能随公司行为重述；结果仅用于研究，不构成投资建议。"],

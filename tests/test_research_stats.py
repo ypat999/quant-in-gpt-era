@@ -13,6 +13,18 @@ from quant_lab.research_stats import (
 )
 
 
+def test_ic_weighted_signal_does_not_score_completely_missing_stock_as_zero():
+    from quant_lab.pipeline import _ic_weighted_signal
+    dates = pd.DatetimeIndex(["2024-01-02", "2024-01-03"])
+    columns = pd.Index(["A", "B", "C", "D"])
+    panel = pd.DataFrame([[1.0, 2.0, 4.0, np.nan],
+                          [1.0, 2.0, 4.0, np.nan]], index=dates, columns=columns)
+    signal = _ic_weighted_signal(dates, columns, dates, {"f": panel},
+                                pd.Series({"f": 0.5}))
+    assert signal.loc[dates[0], ["A", "B", "C"]].notna().all()
+    assert np.isnan(signal.loc[dates[0], "D"])
+
+
 def test_open_to_open_label_uses_t1_entry_and_h_exit():
     dates = pd.bdate_range("2024-01-01", periods=8)
     opens = pd.DataFrame({"A": [10, 11, 12, 13, 14, 15, 16, 17]}, index=dates)

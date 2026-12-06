@@ -47,10 +47,14 @@ python -m quant_lab.cli research `
 | `--rebalance N` | 每隔 N 个信号交易日选取一次目标组合 |
 | `--alpha101 names` | 逗号分隔的 Alpha101 名称，覆盖 `--max-alpha101` |
 | `--max-alpha101 N` | 使用排序后的前 N 个可执行 Alpha101；默认 20，0 表示关闭 |
-| `--factor-set SETS` | `legacy`、`a_share50`、`a_share50_dedup095`、`a_share50_dedup090` 或 `all`，逗号分隔；默认 `legacy` |
+| `--factor-set SETS` | `legacy`、`a_share50`、`unusual50`、`a_share50_dedup095`、`a_share50_dedup090` 或 `all`，逗号分隔；默认 `legacy` |
+| `--factors NAMES` | 跨 Alpha101/Alpha158/JKP/A 股50/unusual50 的显式名称，逗号分隔；指定后默认不再追加 legacy |
+| `--external-data-dir PATH` | 已按交易日对齐的外部面板目录；加载 `panels/*.csv`、`manifest.json`、行业历史和业绩事件 |
+| `--strict-pit` | 缺输入或阻断项直接失败；普通模式逐项记录原因并计算其余因子 |
+| `--random-seed N` | 从本地 `daily_*.csv` 总体均匀抽取 `--limit` 只真实股票；不能与 `--codes/--stock-list` 同用 |
 | `--a-share50` | 在默认因子集上追加首批 50 个 A 股研究候选因子 |
 | `--output-dir PATH` | 结果目录；默认 `artifacts/latest_research` |
-| `--data-dir PATH` | 临时覆盖本地 CSV 数据目录 |
+| `--data-dir PATH` | 临时覆盖本地 CSV 数据目录；这是全局参数，须放在 `research` 前 |
 
 不指定 `--codes`、`--stock-list` 时，默认读取根目录的 `hs300_stocks.txt`。
 
@@ -64,7 +68,32 @@ python -m quant_lab.cli research `
 
 使用 `--factor-set a_share50` 可只计算首批 50 个 A 股研究候选，使用 `--factor-set all` 可同时运行旧因子和新因子。50 项的完整名称、公式、来源和研究依据见 [a_share_50.csv](../catalog/a_share_50.csv) 与 [a_share_sources.json](../catalog/a_share_sources.json)。这些是**待检验候选**，不是已保证适用于当前市场的有效因子；其中 6 个非流动性/成交额集中度/资金流因子需要 `amount`。
 
-因此，CLI 还不是任意 YAML 因子清单执行器。需要自由组合全部 Alpha158、JKP 或自定义因子时，使用下面的 Python API。
+`--factors` 已支持跨族按名选择，但不是任意 YAML 因子执行器。Alpha101 现有 101 项运行时实现；其中 19 项额外需要行业或总市值，缺输入时会在 `factor_coverage.csv` 记录具体原因。JKP 目录中的 `implemented_daily_approximation` 是日线/本地市场代理，`adapter_ready` 仅表示公式适配器存在，仍需 PIT 财务字段，不能理解为真实数据已覆盖。`blocked_data` 保留展开后的字段级缺口。
+
+`unusual50` 的 50 个名称都有计算分支，但分为纯行情、涨跌停/ST/上市参考、分钟/逐笔、股东/龙虎榜/大宗/内部人/两融/北向、PIT 财务、题材、公告、监管、期指和宏观等不同数据契约。只有输入面板实际存在时才计算；无事件导致分母为零、窗口不足或全 NaN 是正确语义，不会填 0。目录状态 `formula_implemented_data_dependent` 只表示公式已实现，不表示真实数据覆盖。
+
+### 外部/PIT 面板构建
+
+`quant_lab.data.build_external` 可为有界股票样本生成真实参考数据、公告日财务、指数收益和业绩预告/快报事件：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quant_lab.data.build_external `
+  --codes 000001 600519 300750 `
+  --start 2021-01-01 --end 2025-12-31 `
+  --output-dir artifacts/external_sample `
+  --reference --financials --announcements --market
+```
+
+- `--reference`：BaoStock 未复权日线、`isST`、换手率、上市年龄及按板块/ST 规则推断的涨跌停价。推断价只是研究近似，不是交易所公布的历史涨跌停板；IPO 初期、板块制度变更和四舍五入仍需独立审计。
+- `--financials`：读取本地 `finance_<code>.csv` 摘要，以 BaoStock `query_profit_data` 的 `pubDate` 对齐，并从同一公告日股本生成 `total_share/market_cap` 与 `liqa_share/float_mcap`。原始日历缓存在 `raw/profit_calendar/`，相同年份范围可复用。**财务摘要数值可能是后续修订快照，pubDate 不等于完整原始公告版本；这不是严格 vintage PIT 数据库。**
+- `--announcements`：仅业绩预告和业绩快报，不是完整重大公告库，也没有精确发布时刻。日期型事件按当日收盘后可用处理，在严格晚于日期的首个交易日之后计算事件特征。
+- `--market`：默认下载沪深 300 价格指数收益作为本地 CAPM 市场代理，不是 JKP 的全市场市值加权超额收益，也不含股息和无风险利率。
+- 面板在公告日/更新日之后的首个交易日生效；`point_in_time_flag` 仅对有公告日财务值的位置为 True。法定截止日模式 `--availability statutory_lag_approx` 只用于明确接受该近似的研究，严格 vintage 场景不应使用。
+
+行业历史文件可复制到外部目录的 `industry_history_normalized.csv`，加载器按 `updateDate` 严格下一交易日对齐；它仍是 CSRC 粗粒度代理，不是 Alpha101 原始 GICS/BICS 层级。
+
+完整字段依赖见 [factor_dependency_matrix.csv](../catalog/factor_dependency_matrix.csv) 与 [jkp_dependency_map.csv](../catalog/jkp_dependency_map.csv)。WRDS/Compustat/IBES、完整资产负债表/现金流量表、员工与研发、Level-2 逐笔、完整历史龙虎榜/席位网络、股东户数、内部人/大宗/解禁、两融与北向明细、监管事件原文、期指期限结构、宏观原始发布版本和政策文本，未取得合法历史面板前均保持阻断，不用随机事件或虚构财务值填充。`strategies_151.csv` 中 127 个期权、债券、外汇、商品、海外和跨资产策略不在股票多头引擎范围内。
 
 #### 高相关去冗余池
 
@@ -502,6 +531,26 @@ python -m pytest -q
 python scripts/check_repository.py
 ```
 
+#### 固定种子真实股票冒烟复现
+
+`scripts/random_real_smoke.py` 从本地真实 `daily_*.csv` 总体中均匀抽样，不用随机行情填充因子。下列命令使用 24 只股票、2021–2025 年，覆盖本轮 19 个新增 Alpha101、23 个新增 JKP 参考/风险/季节项、12 个财务适配器及 `unusual50`：
+
+```powershell
+$env:PYTHONPATH = "src"
+python scripts/random_real_smoke.py `
+  --seeds 20261206 20261207 --n-stocks 24 `
+  --start 2021-01-01 --end 2025-12-31 `
+  --run-root artifacts/random_real_smoke
+```
+
+每个种子的代码列表、总体大小和区间写入 `run_metadata.json` 与 `summary_<tag>.json`；外部数据逐股审计写入 `external_seed<seed>/`。已有完整指标的种子在重跑时自动跳过，因此可用相同命令补跑失败样本。需要复用参考行情、公告和指数缓存、仅按最新 PIT 规则重建财务时，可加 `--rebuild-financial-only`；`--run-tag v3` 会输出到独立的 `research_v3_seed*` 和 `summary_v3.json`，避免覆盖旧证据。`factor_coverage.csv` 的 `observations > 0` 才表示该样本有真实非空值；没有 `skip_reason` 但 `observations = 0` 通常是历史窗口不足或事件过稀，不能计为“真实数据已覆盖”。
+
+2026-12-06 审查修复后的最终代码以 `--run-tag v3 --rebuild-financial-only` 重跑两个固定种子，均完成端到端验证：每种子 24 只请求股票、本地面板实际载入分别为 24/23 列，区间 2021-01-04 至 2025-12-31，测试信号 358 日、有效指标 357 日。两个样本均返回 59 个因子面板（含全空窗口）、45 个字段级阻断，均有 52 个因子存在真实非空观测、46 个产生至少一个有效 IC、45 个 IC 日不少于 20。交易/持仓为 501/427 笔、最多 5 只，现金非负、权益无 NaN、交易股数均为 100 股整数倍，六项核心指标均有限。结果在 `artifacts/random_real_smoke/research_v3_seed20261206/` 与 `research_v3_seed20261207/`，汇总为 `summary_v3.json`、`coverage_summary_v3_both.json` 和 `data_coverage_summary.json`。
+
+每种子有 22 只取得 BaoStock 未复权参考数据；北交所 `920*` 查询被接口以“未标识 sh 或 sz”拒绝，`002220` 无未复权行，错误保留在参考/公告审计中，本地真实日线仍可使用，但外部参考字段不能视为已覆盖。首/次样本分别下载 153/174 条业绩预告或快报事件，21 只股票有事件；两个公告前因子分别有 97/127 和 89/117 个观测，因截面过稀没有有效 IC 日。
+
+这些运行只验证下载、PIT 合并、因子、IC、训练、T+1 开盘、费用和输出链路。样本很小且包含上市较晚的股票，最终两个样本的 `beta_60m` 分别有 8,662/8,657 个观测；2–20 年官方滞后的季节项在两个五年样本中均因历史不足为空，属于验收约定的“历史窗口不足可如实为空”，不是因子计算失败。不得据此比较因子优劣、调整 strict095/090，或把收益和 Sharpe（最终首/次测试期约 1.79/1.70）解释为 alpha 有效性。
+
 常见问题：
 
 | 现象 | 检查方向 |
@@ -513,6 +562,24 @@ python scripts/check_repository.py
 | 没有持仓 | 训练期没有正 IC 因子、Ridge 样本不足，或信号日期已没有完整 forward label |
 | 停牌后长期未成交 | 检查 open/close 是否缺失；恢复交易后订单会继续等待 |
 | 结果存在幸存者偏差 | 当前 HS300 清单是现有成分快照，不是历史 point-in-time 成分 |
+
+### 主题组合与长周期实验
+
+`scripts/theme_factor_backtest.py` 对 11 个流行主题、43 个固定代表标的分别运行 ETF/股票因子池；`scripts/long_cycle_factor_backtest.py` 使用同一标的池，将区间改为 2018–2021 训练、2022–2026 测试，并增加训练标签净化、日频/5 日频、双倍成本、年度收益和 MA200 状态检查。
+
+```powershell
+$env:PYTHONPATH = "src"
+python scripts/theme_factor_backtest.py
+python scripts/build_theme_report.py
+python scripts/long_cycle_factor_backtest.py --output-dir artifacts/theme_factor_4y
+python scripts/build_long_cycle_report.py
+```
+
+长周期实验中，ETF/股票分别有 318/380 个因子存在覆盖，309/365 个满足训练 IC 天数门槛；训练 IC 正负各取 30 个进入组合模拟，再按训练收益选 Top10 与前五等权组合。结果保存在 `artifacts/theme_factor_4y/long_cycle_summary.csv`、`annual_returns.csv`、`latest_watchlist.csv` 和 `report/long_cycle_report.html`。
+
+主要观察：训练高收益主要集中于 2019–2021 牛市，未在 2022–2026 普遍延续；每日调仓和双倍成本显著降低收益。ETF 正榜五因子组合在 MA200 过滤后测试表现改善，但这只是单一预设规则的历史检验，不是最优参数或样本外保证。测试期事后筛选出的 `CNTN10` 等候选必须在下一独立区间或 walk-forward 中继续验证，不能倒填为训练期已选因子。
+
+固定代表标的不是历史完整 PIT 主题成分；部分 ETF 在 2018 年后才上市，早期行业/财务覆盖不完整。最新观察清单按各资产自身最后有效交易日生成，ETF 与股票日期可能不同；有效因子票数不足时不得把排名视为强信号。
 
 ## 9. 后续建议
 

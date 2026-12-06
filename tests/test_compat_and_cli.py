@@ -33,8 +33,48 @@ def test_catalog_cli(tmp_path):
     assert summary["alpha101"]["total"] == 101
     assert summary["alpha158"]["total"] == 174
     assert summary["a_share50"]["total"] == 50
+    assert summary["unusual50"]["total"] == 50
     assert summary["jkp153"]["total"] == 153
     assert summary["strategies151"]["total"] == 151
+
+
+def test_research_cli_rejects_unknown_and_strict_blocked_before_io():
+    with pytest.raises(SystemExit, match="unknown factors"):
+        main(["research", "--codes", "000001", "--factors", "not_a_factor"])
+    with pytest.raises(SystemExit, match="at_gr1"):
+        main(["research", "--codes", "000001", "--factors", "at_gr1", "--strict-pit"])
+
+
+def test_research_cli_passes_explicit_selection_and_seed(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_run(settings, codes, start, end, **kwargs):
+        calls.append({"codes": codes, **kwargs})
+        return {"metrics": {"sharpe": 1.0}, "output_dir": str(tmp_path), "blocked": False}
+
+    monkeypatch.setattr("quant_lab.pipeline.run_research", fake_run)
+    data_dir = settings_data_dir()
+    if not (Path(data_dir) / "daily_000001.csv").exists():
+        pytest.skip("local stock cache unavailable")
+    assert main(["--data-dir", str(data_dir), "research", "--codes", "000001",
+                 "--factors", "age,rskew_21d", "--external-data-dir", "artifacts/external_smoke"]) == 0
+    first = calls[-1]
+    assert first["selected_factors"] == ["age", "rskew_21d"]
+    assert first["factor_sets"] is None
+    assert first["external_data_dir"] == "artifacts/external_smoke"
+    assert main(["--data-dir", str(data_dir), "research", "--random-seed", "17", "--limit", "5"]) == 0
+    second = calls[-1]
+    assert second["random_seed"] == 17 and len(second["codes"]) == 5
+    assert second["sampling_audit"]["sampled_codes"] == second["codes"]
+    assert main(["--data-dir", str(data_dir), "research", "--random-seed", "17", "--limit", "5"]) == 0
+    assert calls[-1]["codes"] == second["codes"]
+    with pytest.raises(SystemExit, match="cannot be combined"):
+        main(["research", "--codes", "000001", "--random-seed", "17"])
+
+
+def settings_data_dir():
+    from quant_lab.config import Settings
+    return Settings().data.dir
 
 
 def test_legacy_strategy_wrapper_compiles():

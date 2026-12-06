@@ -12,7 +12,14 @@ REQUIRED_PRICE_COLUMNS = ("open", "high", "low", "close", "volume")
 def normalize_code(code: str | int) -> str:
     value = str(code).strip().lower()
     if "." in value:
-        value = value.split(".", 1)[0]
+        left, right = value.split(".", 1)
+        if left in {"sh", "sz", "bj"}:
+            value = right
+        elif right in {"sh", "sz", "bj"}:
+            value = left
+        else:
+            # Unknown vendor suffix: preserve the historical left-hand side.
+            value = left
     if value.startswith(("sh", "sz", "bj")):
         value = value[2:]
     return value.zfill(6) if value.isdigit() and len(value) < 6 else value

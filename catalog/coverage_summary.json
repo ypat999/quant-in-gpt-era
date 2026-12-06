@@ -2,8 +2,7 @@
   "alpha101": {
     "total": 101,
     "status": {
-      "implemented_pandas": 82,
-      "blocked_definition": 19
+      "implemented_pandas": 101
     }
   },
   "alpha158": {
@@ -18,12 +17,28 @@
       "implemented_pandas": 50
     }
   },
+  "unusual50": {
+    "total": 50,
+    "status": {
+      "needs_external_pit_data": 21,
+      "needs_minute_or_orderbook": 8,
+      "needs_event_and_text_data": 6,
+      "needs_reference_data": 5,
+      "pilot_existing_panel": 3,
+      "needs_concept_membership_pit": 3,
+      "market_state_data_required": 3,
+      "official_policy_timeline_required": 1
+    },
+    "implementation_status": {
+      "formula_implemented_data_dependent": 50
+    }
+  },
   "jkp153": {
     "total": 153,
     "status": {
-      "blocked_data": 122,
-      "implemented_daily_approximation": 21,
-      "adapter_ready": 10
+      "blocked_data": 97,
+      "implemented_daily_approximation": 44,
+      "adapter_ready": 12
     }
   },
   "strategies151": {

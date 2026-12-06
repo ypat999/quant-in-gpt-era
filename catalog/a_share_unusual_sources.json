@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "retrieved_at": "2026-12-06",
+  "scope": "A股特异/民间话语因子的研究线索与数据规则。来源只支持研究方向、代理变量或制度背景，不证明本仓库公式有效，也不把盘面异常等同于违法、庄家、散户或内幕身份。",
+  "search_summary": {
+    "source_types": [
+      "同行评议论文与工作论文",
+      "证监会、交易所、央行、中金所和港交所原始资料",
+      "券商研究与官方媒体",
+      "雪球等公开社区经验"
+    ],
+    "community_coverage": "检索了雪球、知乎、聚宽/米筐/掘金等相关线索；只有实际读取且能定位具体量化代理的页面被列入。知乎原帖及部分社区/券商页面受登录、反爬或搜索摘要限制，未用无法核实的内容凑数。未接入私密交流群、付费社群或未公开社媒内容。",
+    "important_counterevidence": [
+      "固定金额小单不等于散户：已有研究显示机构拆单也会形成小单，见U07。",
+      "融资余额的横截面预测能力在部分研究中较弱，不能把融资增加直接解释为看涨，见U12及U31所列研究线索。",
+      "涨停/打板社区经验存在相反结论，且封死涨停的可成交性与炸板样本选择会显著影响收益，见U03、U05。",
+      "公告前上涨不是内幕交易的充分证据；只有已查处案件可作为执法样本，见U01、U17。",
+      "2024年5月后北向披露机制变化，旧的日度北向资金流公式不能无条件沿用，见U15。"
+    ]
+  },
+  "sources": [
+    {
+      "id": "U01",
+      "title": "证监会严厉打击操纵市场、内幕交易等证券违法活动",
+      "authors": "中国证监会",
+      "year": 2021,
+      "publisher": "中国证监会",
+      "url": "https://www.csrc.gov.cn/csrc/c100200/c05e21eaef5f648f58865797e491dd3a6/content.shtml",
+      "source_tier": "P0_regulator",
+      "topics": ["坐庄", "炒小炒差炒新", "黑嘴", "拉高出货", "内幕交易"],
+      "usage": "支持小盘连续交易、题材炒作、反向卖出和公告前异常等风险研究方向；不能据此类推任何小盘或异常上涨股票违法。"
+    },
+    {
+      "id": "U02",
+      "title": "主板股票竞价交易公开信息的披露规则是怎样的？",
+      "authors": "深圳证券交易所",
+      "year": 2023,
+      "publisher": "深交所投资者教育",
+      "url": "https://investor.szse.cn/knowledge/t20230406_599703.html",
+      "source_tier": "P0_exchange_rule",
+      "topics": ["龙虎榜", "偏离值", "振幅", "换手率", "前五席位"],
+      "usage": "说明上榜触发条件及买卖金额最大五家营业部/交易单元的披露范围；不同板块、年份和交易状态规则需分别核对。"
+    },
+    {
+      "id": "U03",
+      "title": "Daily Price Limits and Destructive Market Behavior",
+      "authors": "Chen, Gao, He, Jiang, Xiong",
+      "year": 2017,
+      "publisher": "NBER Working Paper 24014；后发表于Journal of Econometrics",
+      "url": "https://www.nber.org/papers/w24014.pdf",
+      "source_tier": "P0_peer_reviewed_or_nber",
+      "topics": ["涨停", "投资者类型", "次日卖出", "长期反转"],
+      "usage": "支持涨停事件、投资者净买入及后续反转研究；账户级结论不能用公开龙虎榜或订单规模直接复制，注册制后板块差异也需重新处理。"
+    },
+    {
+      "id": "U04",
+      "title": "市场操纵主题（四）：趋势制造有玄机，不要迷信涨停板",
+      "authors": "深圳证券交易所",
+      "year": 2018,
+      "publisher": "深交所投资者教育",
+      "url": "https://investor.szse.cn/investor/warning/P020180630326993666082.pdf",
+      "source_tier": "P0_exchange_investor_education",
+      "topics": ["涨停申报", "封单", "市场操纵", "投资者风险"],
+      "usage": "支持将封单、涨停趋势和反向交易列为待研究异常；案例中的违法认定不能推广为所有封板行为的标签。"
+    },
+    {
+      "id": "U05",
+      "title": "量化数据告诉你：涨停板战法，27年没有一年是正期望",
+      "authors": "雪球·战国财经",
+      "year": 2026,
+      "publisher": "雪球",
+      "url": "https://xueqiu.com/5867817125/416592922",
+      "source_tier": "P3_community_unverified",
+      "topics": ["连板", "晋级率", "打板收益", "反证"],
+      "usage": "作为社区对打板收益的反证和可成交性检查线索；其数据、代码和收益数字未独立复核，不能作为有效性证据。"
+    },
+    {
+      "id": "U06",
+      "title": "Retail Trading and Return Predictability in China",
+      "authors": "Jones, Shi, Zhang, Zhang",
+      "year": 2025,
+      "publisher": "Journal of Financial and Quantitative Analysis 60(1), 68-104",
+      "url": "https://eng.pbcsf.tsinghua.edu.cn/dfiles/yifabiao4.pdf",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["散户账户分组", "订单失衡", "收益预测", "博弈偏好"],
+      "usage": "支持按投资者异质性研究订单失衡；账户资产分组不可由行情小单或公开席位精确复原。"
+    },
+    {
+      "id": "U07",
+      "title": "Small trades, order splitting, and stock returns: Evidence from China's stock markets",
+      "authors": "Xiangshan Lei, Dongmin Kong, Limin Xu",
+      "year": 2026,
+      "publisher": "Pacific-Basin Finance Journal 99, 103196; DOI:10.1016/j.pacfin.2026.103196",
+      "url": "https://econpapers.repec.org/article/eeepacfin/v_3a99_3ay_3a2026_3ai_3ac_3as0927538x26001423.htm",
+      "source_tier": "P0_peer_reviewed_index",
+      "topics": ["小单", "拆单", "机构交易", "收益预测"],
+      "usage": "支持小单占比研究，同时提供关键反证：小单可能来自机构拆单，不能直接命名为散户身份。"
+    },
+    {
+      "id": "U08",
+      "title": "Institutional Trading and Short-Term Stock Returns – Evidence from Dragon and Tiger List Data in China",
+      "authors": "Hong, Yao, Zhuang",
+      "year": 2025,
+      "publisher": "Emerging Markets Finance and Trade 61(14), 4545-4559",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/1540496X.2025.2520377",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["龙虎榜", "机构交易", "短期收益", "散户情绪"],
+      "usage": "支持机构专用席位净买入与短期表现的候选关系；不代表全部机构，也不能据此作因果推断或长期价值判断。"
+    },
+    {
+      "id": "U09",
+      "title": "如何看懂龙虎榜",
+      "authors": "雪球·吊打量化",
+      "year": 2023,
+      "publisher": "雪球",
+      "url": "https://xueqiu.com/5705179538/262114270",
+      "source_tier": "P3_community_unverified",
+      "topics": ["游资席位", "买一集中度", "机构数量", "接力", "锁仓", "出货"],
+      "usage": "提供席位数量、买一集中度、历史席位战绩和接力等公式线索；社区经验及胜率未经验证，不能把‘对倒/出货’当可直接观测事实。"
+    },
+    {
+      "id": "U10",
+      "title": "高频股东数据的隐含信息量——开源量化评论（13）",
+      "authors": "魏建榕、胡亮勇",
+      "year": 2020,
+      "publisher": "开源证券金融工程；公开PDF镜像",
+      "url": "https://asset.quant-wiki.com/pdf/20201231-%E5%BC%80%E6%BA%90%E8%AF%81%E5%88%B8-%E9%87%8F%E5%8C%96%E8%AF%84%E8%AE%BA%EF%BC%8813%EF%BC%89%EF%BC%9A%E9%AB%98%E9%A2%91%E8%82%A1%E4%B8%9C%E6%95%B0%E6%8D%AE%E7%9A%84%E9%9A%90%E5%90%AB%E4%BF%A1%E6%81%AF%E9%87%8F.pdf",
+      "source_tier": "P2_broker_research",
+      "topics": ["股东户数", "互动易", "筹码集中", "披露偏差"],
+      "usage": "支持户数变化及高频互动披露研究；互动易覆盖并非随机样本，必须按实际公开可见时间对齐。"
+    },
+    {
+      "id": "U11",
+      "title": "股东户数下降的股票更能涨？766只A股十年的答案",
+      "authors": "雪球·冕A研究院",
+      "year": 2026,
+      "publisher": "雪球",
+      "url": "https://xueqiu.com/6534974439/416453128",
+      "source_tier": "P3_community_unverified",
+      "topics": ["股东户数变化", "连续下降", "季度IC", "筹码集中"],
+      "usage": "提供户数环比和连续下降的社区检验线索；样本、回测和选择偏差未独立复核，不引用其收益作为本仓库结论。"
+    },
+    {
+      "id": "U12",
+      "title": "卖空限制与收益可预测性——A股融资融券制度的证据",
+      "authors": "郭彪、刘普阳、姜圆",
+      "year": 2021,
+      "publisher": "中国人民大学国际货币研究所工作论文；亦见《金融研究》",
+      "url": "http://www.imi.ruc.edu.cn/docs/2021-01/87dfbb68308a40ecac144d049fc7a0fd.pdf",
+      "source_tier": "P0_research_paper",
+      "topics": ["融资比率", "融券比率", "融资回补天数", "收益预测"],
+      "usage": "支持融资余额/流通市值、融资回补天数和融券比率候选；历史结论需在近年样本、注册制和转融券规则变化后复验。"
+    },
+    {
+      "id": "U13",
+      "title": "大股东减持定价与择机——基于沪深股市大宗交易的实证研究",
+      "authors": "林振兴、屈文洲",
+      "year": 2011,
+      "publisher": "厦门大学/深交所研究公开PDF",
+      "url": "https://www.szse.cn/aboutus/research/secuities/documents/P020180328492145710879.pdf",
+      "source_tier": "P0_research_paper",
+      "topics": ["大宗交易折价", "大股东减持", "解禁", "后续超常收益"],
+      "usage": "支持大宗折价、成交占比和解禁供给研究；并非每笔大宗交易都来自大股东，需另行识别股东身份和减持公告。"
+    },
+    {
+      "id": "U14",
+      "title": "高管交易能预测未来股票收益吗？",
+      "authors": "朱茶芬、姚铮、李志文",
+      "year": 2011,
+      "publisher": "《管理世界》2011年第9期；维普索引",
+      "url": "http://dianda.cqvip.com/Qikan/Article/Detail?id=39119011",
+      "source_tier": "P0_peer_reviewed_index",
+      "topics": ["高管增减持", "内部人信息优势", "择时"],
+      "usage": "支持内部人净买入/卖出候选；交易公开时滞、减持规则和样本期制度变化必须单独处理。"
+    },
+    {
+      "id": "U15",
+      "title": "沪深港交易所宣布拟调整沪深港通交易信息披露机制",
+      "authors": "香港交易所",
+      "year": 2024,
+      "publisher": "香港交易所市场通讯",
+      "url": "https://sc.hkex.com.hk/TuniS/www.hkex.com.hk/News/Market-Communications/2024/2404122news?sc_lang=zh-CN",
+      "source_tier": "P0_official_rule",
+      "topics": ["北向资金", "实时成交额", "季度持股", "披露机制"],
+      "usage": "说明自2024-05-13起北向实时交易及相关披露调整、季度末持仓公布安排；旧日度资金流因子必须分段或停用。"
+    },
+    {
+      "id": "U16",
+      "title": "Does Investor Attention Affect Stock Trading and Returns? Evidence from Publicly Listed Firms in China",
+      "authors": "Dan Yang, Tingyu Ma, Yuetang Wang, Guojun Wang",
+      "year": 2021,
+      "publisher": "Journal of Behavioral Finance 22(4), 368-381（2020年在线发表）",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/15427560.2020.1785469",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["百度搜索指数", "异常关注", " contemporaneous return", "后续反转"],
+      "usage": "支持异常搜索/讨论热度及反转交互；搜索指数和帖子归档的实际可见时间、关键词映射和平台覆盖需审计。"
+    },
+    {
+      "id": "U17",
+      "title": "内幕交易、社会关系与市场反应——基于内幕交易处罚的经验研究",
+      "authors": "林子轶、官峰、刘定",
+      "year": 2023,
+      "publisher": "《上海财经大学学报》2023年第5期",
+      "url": "https://qks.shufe.edu.cn/J/PDFFull/b64427c1-f61a-40e4-bedb-8aa46695c60d.pdf",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["内幕交易处罚", "公告前收益", "案件选择", "市场反应"],
+      "usage": "支持事件对齐的公告前CAR、异常成交及执法标签研究；处罚案件不是全部内幕交易，公告前异动不能作为违法证据。"
+    },
+    {
+      "id": "U18",
+      "title": "交易所年报问询函具有信息含量吗？",
+      "authors": "郭飞、周泳彤",
+      "year": 2018,
+      "publisher": "深交所研究公开PDF",
+      "url": "https://docs.static.szse.cn/www/aboutus/research/secuities/daily/W020180727381262164950.pdf",
+      "source_tier": "P0_peer_reviewed_or_exchange_research",
+      "topics": ["年报问询函", "收函公告", "累计异常收益", "监管风险"],
+      "usage": "支持问询事件及文本主题因子；收函、回函、重组问询和年报问询的市场含义不同。"
+    },
+    {
+      "id": "U19",
+      "title": "Does Market Manipulation Reduce the Information Efficiency of China's Stock Market? Empirical Evidence from the Shanghai A-share Market's High-Frequency Trading Data",
+      "authors": "孙光宇、李志辉、杜阳、王晋",
+      "year": 2021,
+      "publisher": "《金融研究》2021年第9期，151-169",
+      "url": "http://www.jryj.org.cn/EN/abstract/abstract944.shtml",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["尾市交易操纵", "高频数据", "流动性", "信息效率"],
+      "usage": "支持尾市收益偏离、尾市成交占比及事后操纵案例研究；正常收盘集合竞价、指数调整和ETF flow也会产生类似现象。"
+    },
+    {
+      "id": "U20",
+      "title": "中金所进一步加强股指期货市场异常交易监管（2015年限制措施时间线）",
+      "authors": "中国金融期货交易所",
+      "year": 2015,
+      "publisher": "中国金融期货交易所",
+      "url": "http://www.cffex.com.cn/cn/jysdt/20150825/19250.html",
+      "additional_urls": [
+        "http://www.cffex.com.cn/cn/jystz/20150902/19270.html",
+        "http://www.cffex.com.cn/cn/jystz/20150902/19269.html"
+      ],
+      "source_tier": "P0_exchange_rule",
+      "topics": ["股指期货", "保证金", "日内开仓限制", "平今手续费", "政策事件"],
+      "usage": "用于建立按生效日记录的限制强度和交易成本时间线；不能把2015年现货变化单一归因于某一项限制。"
+    },
+    {
+      "id": "U21",
+      "title": "Investor Sentiment and the Basis of CSI 300 Stock Index Futures: An Empirical Study Based on QVAR Model and Quantile Regression",
+      "authors": "Liu, An",
+      "year": 2018,
+      "publisher": "Discrete Dynamics in Nature and Society; Wiley",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1155/2018/4783214",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["沪深300股指期货", "基差", "投资者情绪", "市场状态"],
+      "usage": "支持基差作为情绪/对冲成本状态变量；实际计算需处理到期、分红、利率、合约换月和限制制度。"
+    },
+    {
+      "id": "U22",
+      "title": "Index Futures Trading Restrictions and Spot Market Quality",
+      "authors": "Han, Liang",
+      "year": 2017,
+      "publisher": "Journal of Futures Markets 37(4), 411-428",
+      "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/fut.21825",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["股指期货限制", "现货质量", "双重差分", "2015"],
+      "usage": "支持限制制度影响现货流动性和alpha交易传导的研究方向；不作为当前基差方向或个股收益的直接结论。"
+    },
+    {
+      "id": "U23",
+      "title": "央行沟通与资产价格——识别‘潜在’未预期货币政策信息",
+      "authors": "董青马、张皓越、马剑文、尚玉皇",
+      "year": 2024,
+      "publisher": "《金融研究》2024年第6期",
+      "url": "http://www.jryj.org.cn/CN/Y2024/V528/I6/40",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["央行沟通", "未预期货币政策", "事件研究", "股债价格"],
+      "usage": "支持构造公告意外成分而非简单政策哑变量；需要公告前预期或高频识别数据。"
+    },
+    {
+      "id": "U24",
+      "title": "货币政策公告、政策不确定性及股票市场的预公告溢价效应——来自中国市场的证据",
+      "authors": "贾盾、孙溪、郭瑞",
+      "year": 2019,
+      "publisher": "《金融研究》2019年第7期，76-95",
+      "url": "http://www.jryj.org.cn/CN/Y2019/V469/I7/76",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["货币政策公告", "预公告溢价", "公告日历", "市场择时"],
+      "usage": "支持按实际公告周期研究市场级事件窗口；公告日期和预期必须是当时可知信息，不能用后来整理的发布时间回填。"
+    },
+    {
+      "id": "U25",
+      "title": "国务院新闻办发布会：介绍金融支持经济高质量发展有关情况",
+      "authors": "国务院新闻办公室、中国人民银行等",
+      "year": 2024,
+      "publisher": "中国政府网",
+      "url": "https://www.gov.cn/zhengce/202409/content_6976189.htm",
+      "source_tier": "P0_official_policy",
+      "topics": ["互换便利SFISF", "股票回购增持再贷款", "政策宣布", "受益主题"],
+      "usage": "用于核实政策宣布日期、工具目的和范围；发布会不等于实际操作规模、落地进度或个股因果收益。"
+    },
+    {
+      "id": "U26",
+      "title": "交易公开信息中的‘有影响力交易席位’研究",
+      "authors": "深圳证券交易所研究报告",
+      "year": 2018,
+      "publisher": "深圳证券交易所",
+      "url": "https://docs.static.szse.cn/www/aboutus/research/secuities/daily/W020180530612130989926.pdf",
+      "source_tier": "P0_exchange_research",
+      "topics": ["有影响力席位", "哄抬股价逢高卖出", "短期上涨", "长期反转", "席位网络"],
+      "usage": "支持席位后续收益、接力和网络联动候选；席位关联不等于账户串通或操纵，需避免用事后认定筛选历史特征。"
+    },
+    {
+      "id": "U27",
+      "title": "QFII持股能抑制股票市场操纵吗？——基于尾市价格偏离模型的检验",
+      "authors": "李志辉、陈海龙",
+      "year": 2022,
+      "publisher": "《中央财经大学学报》2022年第8期",
+      "url": "https://xbbjb.cufe.edu.cn/CN/Y2022/V0/I8/43",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["QFII", "机构持股", "尾市价格偏离", "市场操纵"],
+      "usage": "支持机构持股和尾市偏离研究；QFII/机构季度持仓与龙虎榜席位是不同总体，不能互相替代。"
+    },
+    {
+      "id": "U28",
+      "title": "中长级主题投资系统",
+      "authors": "王君、徐沛东",
+      "year": 2026,
+      "publisher": "中银证券；东方财富公开PDF镜像",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202601261818422617_1.pdf",
+      "source_tier": "P2_broker_research",
+      "topics": ["概念指数", "成交额占比", "主题热度", "新闻数量", "政策事件"],
+      "usage": "支持主题成交拥挤、热度和政策映射；概念成分与新闻文本必须使用历史可得版本，防止后见偏差。"
+    },
+    {
+      "id": "U29",
+      "title": "投资者概念关注对股票收益的影响研究——基于百度搜索数据",
+      "authors": "苏振兴、扈文秀、杨栎",
+      "year": 2022,
+      "publisher": "《运筹与管理》2022年第31卷第5期，206-213；DOI:10.12005/orms.2022.0170",
+      "url": "http://www.jorms.net/CN/article/downloadArticleFile.do?attachType=PDF&id=10961",
+      "source_tier": "P0_research_paper",
+      "topics": ["概念关注", "百度搜索", "板块收益", "短期正向与后续反转"],
+      "usage": "支持概念级关注度及个股关注交互；概念关键词和成分的历史映射需独立审计。"
+    },
+    {
+      "id": "U30",
+      "title": "MAX, lottery-type stocks, and the cross-section of stock returns: Evidence from the Chinese stock market",
+      "authors": "Hoang Van Hai",
+      "year": 2023,
+      "publisher": "Cogent Economics & Finance 11(1), 2175471",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/23322039.2023.2175471",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["MAX", "彩票偏好", "低价股", "横截面收益"],
+      "usage": "支持低价、极端上涨和彩票型特征交互；MAX与现有50/JKP因子重叠较高，增量检验必须先控制原因子。"
+    },
+    {
+      "id": "U31",
+      "title": "机构投资行为和定价权的变与不变——基于流动性框架下的行业轮动策略",
+      "authors": "戴清策略思考",
+      "year": 2026,
+      "publisher": "新浪财经转载",
+      "url": "https://finance.sina.com.cn/wm/2026-04-12/doc-inhufqsa3284859.shtml",
+      "source_tier": "P2_strategy_research_reprint",
+      "topics": ["M1/M2", "社融", "DR007", "ETF", "两融", "宏观流动性"],
+      "usage": "作为宏观流动性和微观供需指标的研究线索；不引用其回测收益，宏观序列必须使用发布时原始值和实际发布日期。"
+    }
+  ]
+}
