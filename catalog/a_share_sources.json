@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "retrieved_at": "2026-12-05",
+  "scope": "首批 A 股日频量价候选因子的研究假设来源；不代表来源已验证本仓库的具体公式或近期收益。",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "Overnight return reversal in the Chinese stock market",
+      "authors": "Zhang et al.",
+      "year": 2024,
+      "publisher": "Applied Economics",
+      "url": "https://doi.org/10.1080/00036846.2024.2387365",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["隔夜收益", "开盘集合竞价", "短期反转"],
+      "usage": "支持隔夜收益反转假设；本批次的多日累计及日内组合属于日频改造。"
+    },
+    {
+      "id": "S02",
+      "title": "Dissecting the lottery-like anomaly: Evidence from China",
+      "authors": "Gu et al.",
+      "year": 2025,
+      "publisher": "Accounting & Finance",
+      "url": "https://doi.org/10.1111/acfi.13354",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["彩票偏好", "隔夜收益", "A 股散户", "套利限制"],
+      "usage": "支持将隔夜/日内收益、极端收益和彩票型特征纳入 A 股研究。"
+    },
+    {
+      "id": "S03",
+      "title": "IMAX vs IVOL in China's A-share market: predicting stock returns on a level playing field",
+      "authors": "Chunlong Hu, George J. Jiang, Dongming Zhu",
+      "year": 2025,
+      "publisher": "Applied Economics",
+      "url": "https://doi.org/10.1080/00036846.2025.2584716",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["IMAX", "特质波动", "彩票偏好", "横截面收益"],
+      "usage": "支持极端收益与波动因子；本批次使用日内最大收益、下行半方差等不同代理，不声称复现 IMAX/IVOL 原式。"
+    },
+    {
+      "id": "S04",
+      "title": "Ownership acceleration and the volume volatility-return link",
+      "authors": "Lei and Zhou",
+      "year": 2025,
+      "publisher": "Pacific-Basin Finance Journal, volume 93",
+      "url": "https://econpapers.repec.org/article/eeepacfin/v_3a93_3ay_3a2025_3ai_3ac_3as0927538x25002434.htm",
+      "source_tier": "P0_peer_reviewed_index",
+      "topics": ["成交量波动", "收益预测", "所有权结构"],
+      "usage": "支持成交量波动与收益联系的研究方向；本批次的 CV、异常量和量波动比为独立日频定义。"
+    },
+    {
+      "id": "S05",
+      "title": "PMO factor crowding and returns: evidence from China",
+      "authors": "Xing et al.",
+      "year": 2024,
+      "publisher": "Applied Economics Letters",
+      "url": "https://doi.org/10.1080/13504851.2024.2401517",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["因子拥挤", "动量", "A 股收益"],
+      "usage": "支持把拥挤和冗余作为独立风险维度；首批不构造完整 PMO 拥挤因子。"
+    },
+    {
+      "id": "S06",
+      "title": "如何对非流动性因子进行改进",
+      "authors": "招商证券金工团队（任瞳、周靖明、杨航）",
+      "year": 2023,
+      "publisher": "招商证券研究；镜像页",
+      "url": "https://m.hibor.com.cn/wap_detail.aspx?id=06b43a8857a57141f465f6069164d71c",
+      "source_tier": "P2_broker_research_mirror",
+      "topics": ["Amihud 非流动性", "价格冲击", "流动性改进"],
+      "usage": "支持非流动性及其改进方向；未采用或声称复现研报的具体业绩。"
+    },
+    {
+      "id": "S07",
+      "title": "深度学习赋能分析师行为",
+      "authors": "开源证券金工团队（魏建榕、盛少成）",
+      "year": 2024,
+      "publisher": "开源证券；新浪财经转载",
+      "url": "https://finance.sina.com.cn/roll/2024-08-09/doc-inchzyah2414653.shtml",
+      "source_tier": "P2_broker_research_reprint",
+      "topics": ["分析师修正", "预期变化", "文本行为"],
+      "usage": "后续分析师 PIT 数据批次参考，不用于首批无公告时间的财务/分析师因子。"
+    },
+    {
+      "id": "S08",
+      "title": "基于营业利润计算过程的财务质量研究",
+      "authors": "东北证券金工团队",
+      "year": 2024,
+      "publisher": "东北证券",
+      "url": "https://www.nesc.cn/timerfiles/upload/report/2024/02/23/15813918.pdf",
+      "source_tier": "P1_broker_research_pdf",
+      "topics": ["财务质量", "营业利润", "盈余信息"],
+      "usage": "后续 PIT 财务质量批次参考；首批不直接使用报告期财务缓存。"
+    },
+    {
+      "id": "S09",
+      "title": "聪明钱3.0：AI赋能从分钟至逐笔的精细切割",
+      "authors": "开源证券金工团队",
+      "year": 2026,
+      "publisher": "开源证券；新浪财经转载",
+      "url": "https://finance.sina.com.cn/roll/2026-08-29/doc-inipyfhv5541633.shtml",
+      "source_tier": "P2_broker_research_reprint",
+      "topics": ["聪明钱", "分钟与逐笔", "资金流", "高频因子低频化"],
+      "usage": "支持资金流和成交行为假设；日频 signed amount flow 仅为代理，不是聪明钱原式。"
+    },
+    {
+      "id": "S10",
+      "title": "Qlib Data and Alpha158/360 documentation",
+      "authors": "Microsoft Qlib",
+      "year": 2026,
+      "publisher": "Qlib documentation",
+      "url": "https://qlib.readthedocs.io/en/latest/component/data.html",
+      "source_tier": "P0_official_documentation",
+      "topics": ["A 股数据", "量价算子", "因子工程"],
+      "usage": "作为现有 Alpha158 基线和工程对照，不把其经典因子当作近期有效性的证据。"
+    },
+    {
+      "id": "S11",
+      "title": "综合量价因子绩效跟踪：阶段低点已过，把握结构性机会",
+      "authors": "方正证券金工团队",
+      "year": 2026,
+      "publisher": "方正证券；新浪财经转载",
+      "url": "https://finance.sina.com.cn/roll/2026-12-01/doc-inkarnqf2924307.shtml",
+      "source_tier": "P2_broker_research_reprint",
+      "topics": ["综合量价", "近期因子跟踪", "因子失效风险"],
+      "usage": "说明量价因子仍被市场研究持续跟踪，同时来源自身提示阶段性失效；不引用其业绩作为本项目结果。"
+    },
+    {
+      "id": "S12",
+      "title": "Illiquidity and stock returns: cross-section and time-series effects",
+      "authors": "Yakov Amihud",
+      "year": 2002,
+      "publisher": "Journal of Financial Markets",
+      "url": "https://doi.org/10.1016/S1386-4181(01)00024-6",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["Amihud 非流动性", "|return|/amount"],
+      "usage": "非流动性比率的基础定义；本批次采用 5/20/60 日和上下行改造。"
+    },
+    {
+      "id": "S13",
+      "title": "The Extreme Value Method for Estimating the Variance of the Rate of Return",
+      "authors": "Michael Parkinson",
+      "year": 1980,
+      "publisher": "Journal of Business",
+      "url": "https://doi.org/10.1086/296071",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["高低价波动估计", "Parkinson volatility"],
+      "usage": "Parkinson 高低价波动估计的原始依据。"
+    },
+    {
+      "id": "S14",
+      "title": "On the Estimation of Security Price Volatilities from Historical Data",
+      "authors": "Mark B. Garman and Michael J. Klass",
+      "year": 1980,
+      "publisher": "Journal of Business",
+      "url": "https://doi.org/10.1086/296072",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["OHLC 波动估计", "Garman-Klass volatility"],
+      "usage": "Garman-Klass 波动估计的原始依据；本批次使用日内 O/C 项并截断负方差。"
+    },
+    {
+      "id": "S15",
+      "title": "Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple Specification Test",
+      "authors": "Andrew W. Lo and A. Craig MacKinlay",
+      "year": 1988,
+      "publisher": "Review of Financial Studies",
+      "url": "https://doi.org/10.1093/rfs/1.1.41",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["方差比", "随机游走", "收益自相关"],
+      "usage": "方差比与自相关路径因子的方法依据。"
+    },
+    {
+      "id": "S16",
+      "title": "The 52-week high and beta anomaly: evidence from China",
+      "authors": "Authors and publication metadata as indexed by EconPapers",
+      "year": 2026,
+      "publisher": "Applied Economics Letters; EconPapers index",
+      "url": "https://econpapers.repec.org/article/tafapeclt/v_3a33_3ay_3a2026_3ai_3a11_3ap_3a1916-1923.htm",
+      "source_tier": "P0_peer_reviewed_index",
+      "topics": ["52 周高点", "Beta 异常", "A 股"],
+      "usage": "支持价格高位距离与市场 Beta 的交互研究；本批次先分别计算 60 日高位距离和 Beta。"
+    },
+    {
+      "id": "S17",
+      "title": "The Impact of T+1 Trading Mechanism on China's Stock Market: New Evidence Based on Implied Option Values",
+      "authors": "《金融研究》页面作者信息以原文为准",
+      "year": 2025,
+      "publisher": "金融研究，2025 年第 1 期",
+      "url": "http://www.jryj.org.cn/EN/Y2025/V535/I1/170",
+      "source_tier": "P0_peer_reviewed",
+      "topics": ["T+1", "隔夜收益", "日内收益", "交易制度"],
+      "usage": "支持在 A 股制度背景下解释隔夜/日内收益和可执行标签；不把论文的期权隐含结果直接移植为选股公式。"
+    }
+  ]
+}

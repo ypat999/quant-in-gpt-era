@@ -13,7 +13,8 @@ import pandas as pd
 from .backtest import LongOnlyBacktest, compute_metrics
 from .config import Settings
 from .data.panels import load_panel
-from .evaluation import evaluate_factors, forward_returns, time_split
+from .evaluation import evaluate_factors, time_split
+from .research_stats import open_to_open_returns
 from .factors.alpha158 import compute_alpha158
 from .factors.alpha101 import compute_alpha101, alpha101_catalog
 from .factors.jkp import compute_jkp_local
@@ -45,7 +46,8 @@ def read_code_list(path: str | Path, limit: int | None = None) -> list[str]:
 def run_research(settings: Settings, codes: list[str], start: str, end: str,
                  horizon: int = 5, n_stocks: int = 10, rebalance: int = 5,
                  output_dir: str | Path | None = None, max_alpha101: int = 20,
-                 alpha101_names: list[str] | None = None) -> dict:
+                 alpha101_names: list[str] | None = None,
+                 factor_sets: list[str] | None = None) -> dict:
     started = time.time()
     data = load_panel(settings.data.dir, codes, start=start, end=end)
     print(f"[research] loaded {data['close'].shape} in {time.time() - started:.1f}s", flush=True)
@@ -53,41 +55,82 @@ def run_research(settings: Settings, codes: list[str], start: str, end: str,
     if close.empty or len(close.index) < 80:
         raise ValueError(f"not enough local data in {settings.data.dir} for {len(codes)} codes")
     factor_panels = {}
-    if max_alpha101 > 0 or alpha101_names:
+    selected_sets = set(factor_sets or ["legacy"])
+    if "all" in selected_sets:
+        selected_sets = {"legacy", "a_share50"}
+    pool_threshold = None
+    if "a_share50_dedup095" in selected_sets and "a_share50_dedup090" in selected_sets:
+        raise ValueError("choose only one dedup pool per research run")
+    for pool_name, threshold in (("a_share50_dedup095", 0.95), ("a_share50_dedup090", 0.90)):
+        if pool_name in selected_sets:
+            if "a_share50" in selected_sets:
+                raise ValueError("a_share50 and a dedup pool are mutually exclusive in one run")
+            selected_sets.add("a_share50_pool")
+            pool_threshold = threshold
+    run_legacy = "legacy" in selected_sets or pool_threshold is not None
+    if run_legacy and (max_alpha101 > 0 or alpha101_names):
         try:
             from .factors.alpha101 import _NAMES
             selected = alpha101_names or sorted(_NAMES)[:max_alpha101]
             factor_panels.update(compute_alpha101(data, names=selected))
         except Exception as exc:
             print(f"Alpha101 skipped: {type(exc).__name__}: {exc}")
+    legacy_representatives = set()
+    if pool_threshold is not None:
+        from .factors.dedup import pool_factor_names
+        legacy_representatives = set(pool_factor_names(pool_threshold)["legacy"])
+        # Only requested representatives should be computed, not the full legacy set.
+        run_legacy = "legacy" in selected_sets
     from .factors.jkp import LOCAL_PRICE_VOLUME
-    for name in sorted(LOCAL_PRICE_VOLUME):
+    jkp_names = (sorted(LOCAL_PRICE_VOLUME) if run_legacy else [])
+    jkp_names += sorted(name for name in legacy_representatives if name in LOCAL_PRICE_VOLUME and name not in jkp_names)
+    for name in jkp_names:
         try:
             factor_panels.update(compute_jkp_local(data, names=[name]))
         except Exception as exc:
+            if name in legacy_representatives:
+                raise RuntimeError(f"required dedup legacy representative {name} failed: {exc}") from exc
             print(f"JKP {name} skipped: {type(exc).__name__}: {exc}")
-    try:
+    selected158 = []
+    if run_legacy:
         # A representative subset keeps the small real-data run fast; all 174
         # remain available through compute_alpha158 and its catalog/tests.
         selected158 = [
             "KMID", "KLEN", "ROC5", "ROC20", "MA5", "MA20", "STD20", "RSV20",
             "CORR20", "CORD20", "CNTP20", "SUMP20", "VMA20", "VSTD20",
         ]
-        factor_panels.update(compute_alpha158(data, names=selected158))
-    except Exception as exc:
-        print(f"Alpha158 skipped: {type(exc).__name__}: {exc}")
+    selected158 += sorted(name for name in legacy_representatives if name not in selected158)
+    if selected158:
+        try:
+            factor_panels.update(compute_alpha158(data, names=selected158))
+        except Exception as exc:
+            missing_reps = sorted(set(selected158) & legacy_representatives)
+            if missing_reps:
+                raise RuntimeError(f"required dedup Alpha158 representatives failed {missing_reps}: {exc}") from exc
+            print(f"Alpha158 skipped: {type(exc).__name__}: {exc}")
+    if "a_share50" in selected_sets or "a_share50_pool" in selected_sets:
+        from .factors.a_share import compute_a_share_50
+        selected_new = None
+        if pool_threshold is not None:
+            selected_new = pool_factor_names(pool_threshold)["new"]
+        errors = {}
+        factor_panels.update(compute_a_share_50(data, names=selected_new, errors=errors))
+        if pool_threshold is not None and errors:
+            raise RuntimeError(f"required dedup new factors failed: {errors}")
+        for name, message in errors.items():
+            print(f"A-share50 {name} skipped: {message}")
     if not factor_panels:
         raise ValueError("no factors computed")
     print(f"[research] computed {len(factor_panels)} factors in {time.time() - started:.1f}s", flush=True)
-    future = forward_returns(close, horizon)
+    future = open_to_open_returns(data.get("open", close), horizon, data.get("volume"))
     summary, ic_details = evaluate_factors(factor_panels, future, min_samples=max(3, min(10, len(close.columns) // 3)))
     print(f"[research] full IC in {time.time() - started:.1f}s", flush=True)
     dates = close.index
     train_dates, test_dates = time_split(dates, 0.7, purge_days=0)
-    if len(train_dates) > horizon:
-        # Embargo signal dates whose forward-return label crosses the split.
-        train_dates = train_dates[:-horizon]
-    last_complete_signal = dates[-1 - horizon] if len(dates) > horizon else dates[0]
+    if len(train_dates) > horizon + 1:
+        # Signal T uses entry T+1 and exit T+1+h; purge h+1 rows at the boundary.
+        train_dates = train_dates[:-(horizon + 1)]
+    last_complete_signal = dates[-1 - (horizon + 1)] if len(dates) > horizon + 1 else dates[0]
     test_signal_dates = pd.DatetimeIndex([d for d in test_dates if d <= last_complete_signal])
     train_summary, _ = evaluate_factors(
         {name: panel.loc[train_dates] for name, panel in factor_panels.items()},

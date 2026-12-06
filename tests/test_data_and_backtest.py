@@ -118,6 +118,22 @@ def test_next_open_execution_hand_case():
     assert np.isfinite(metrics["total_return"])
 
 
+def test_rebalance_slots_follow_full_calendar_when_signals_missing():
+    dates = pd.date_range("2024-01-01", periods=12, freq="D")
+    codes = ["A", "B"]
+    opens = pd.DataFrame(10.0, index=dates, columns=codes)
+    closes = pd.DataFrame(10.0, index=dates, columns=codes)
+    signals = pd.DataFrame(np.nan, index=dates, columns=codes)
+    # Slots are dates[0], dates[5], dates[10]. Only the latter has enough names.
+    signals.iloc[10] = [2.0, 1.0]
+    settings = BacktestSettings(initial_cash=200000, commission_rate=0, min_commission=0,
+                                stamp_tax_rate=0, transfer_fee_rate=0, slippage_bps=0, lot_size=100)
+    result = LongOnlyBacktest(settings, n_stocks=1, rebalance_period=5, min_names=2).run(signals, opens, closes)
+    buys = result["trades"].query("side == 'BUY'")
+    assert len(buys) == 1
+    assert buys.iloc[0]["date"] == dates[11]
+
+
 def test_suspended_open_delays_order():
     dates = pd.date_range("2024-01-01", periods=4, freq="D")
     opens = pd.DataFrame({"A": [10, np.nan, 10, 10]}, index=dates)

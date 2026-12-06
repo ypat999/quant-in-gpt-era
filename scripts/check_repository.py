@@ -25,7 +25,8 @@ def main() -> int:
     summary_path = ROOT / "catalog" / "coverage_summary.json"
     if summary_path.exists():
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        expected = {"alpha101": 101, "alpha158": 174, "jkp153": 153, "strategies151": 151}
+        expected = {"alpha101": 101, "alpha158": 174, "a_share50": 50,
+                    "jkp153": 153, "strategies151": 151}
         for name, count in expected.items():
             if summary[name]["total"] != count:
                 errors.append(f"{name} count {summary[name]['total']} != {count}")

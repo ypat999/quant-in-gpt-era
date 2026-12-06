@@ -9,6 +9,7 @@ from .config import Settings
 from .data.panels import load_local_history
 from .factors.alpha101 import alpha101_catalog, write_catalog as write_alpha101
 from .factors.alpha158 import alpha158_catalog, write_catalog as write_alpha158
+from .factors.a_share import a_share_catalog, write_catalog as write_a_share
 from .factors.jkp import jkp_catalog, write_catalog as write_jkp
 from .strategies.library_151 import coverage_frame as strategies_frame, write_catalog as write_strategies
 
@@ -21,6 +22,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("catalog", help="Generate all coverage CSV files and summary")
     sub.add_parser("coverage", help="Print coverage counts without writing")
+
+    dedup = sub.add_parser("dedup", help="Rebuild correlation-deduplicated A-share pools from existing artifacts")
+    dedup.add_argument("--from-artifacts", required=True, help="Directory containing correlation and development-stat artifacts")
+    dedup.add_argument("--pool-mode", choices=["full", "strict"], default="full")
 
     check = sub.add_parser("data-check", help="Read local cached bars for a few codes")
     check.add_argument("codes", nargs="+")
@@ -40,6 +45,9 @@ def build_parser() -> argparse.ArgumentParser:
     research.add_argument("--max-alpha101", type=int, default=20,
                           help="Limit Alpha101 factors for the small research run; 0 disables")
     research.add_argument("--alpha101", default="", help="Comma-separated Alpha101 names, overrides --max-alpha101")
+    research.add_argument("--factor-set", default="legacy",
+                          help="legacy,a_share50,a_share50_dedup095,a_share50_dedup090 or all; comma-separated")
+    research.add_argument("--a-share50", action="store_true", help="Add the 50 A-share research factors")
 
     update = sub.add_parser("update-data", help="Explicitly run online data update")
     update.add_argument("--threads", type=int, default=5)
@@ -59,6 +67,7 @@ def _coverage() -> dict[str, dict]:
     frames = {
         "alpha101": alpha101_catalog(),
         "alpha158": alpha158_catalog(),
+        "a_share50": a_share_catalog(),
         "jkp153": jkp_catalog(),
         "strategies151": strategies_frame(),
     }
@@ -72,8 +81,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "coverage":
         print(json.dumps(_coverage(), ensure_ascii=False, indent=2))
         return 0
+    if args.command == "dedup":
+        from .factors.dedup import rebuild_dedup_from_artifacts
+        summary = rebuild_dedup_from_artifacts(args.from_artifacts, pool_mode=args.pool_mode)
+        print(json.dumps({key: {"selected_new": value["selected_new_count"],
+                                "removed_new": value["removed_new_count"],
+                                "legacy_representatives": value["legacy_representatives"]}
+                           for key, value in summary["pools"].items()}, ensure_ascii=False, indent=2))
+        return 0
     if args.command == "catalog":
-        paths = [write_alpha101(), write_alpha158(), write_jkp(), write_strategies()]
+        paths = [write_alpha101(), write_alpha158(), write_a_share(), write_jkp(), write_strategies()]
         summary = _coverage()
         summary_path = Path(__file__).resolve().parents[2] / "catalog" / "coverage_summary.json"
         summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -99,11 +116,19 @@ def main(argv: list[str] | None = None) -> int:
         else:
             default_list = settings.project_root / "hs300_stocks.txt"
             codes = read_code_list(default_list, args.limit)
+        factor_sets = [x.strip() for x in args.factor_set.split(",") if x.strip()]
+        if args.a_share50 and "a_share50" not in factor_sets:
+            factor_sets.append("a_share50")
+        valid_sets = {"legacy", "a_share50", "a_share50_dedup095", "a_share50_dedup090", "all"}
+        unknown_sets = set(factor_sets) - valid_sets
+        if unknown_sets:
+            raise SystemExit(f"unknown factor set(s): {','.join(sorted(unknown_sets))}; choose legacy,a_share50,a_share50_dedup095,a_share50_dedup090,all")
         result = run_research(settings, codes, args.start, args.end or "2025-12-31",
                               horizon=args.horizon, n_stocks=args.n_stocks,
                               rebalance=args.rebalance, output_dir=args.output_dir,
                               max_alpha101=args.max_alpha101,
-                              alpha101_names=[x.strip() for x in args.alpha101.split(",") if x.strip()] or None)
+                              alpha101_names=[x.strip() for x in args.alpha101.split(",") if x.strip()] or None,
+                              factor_sets=factor_sets)
         print(json.dumps(result["metrics"], ensure_ascii=False, indent=2, default=str))
         print(f"artifacts: {result['output_dir']}")
         return 0

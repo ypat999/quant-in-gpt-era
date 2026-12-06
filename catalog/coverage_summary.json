@@ -12,6 +12,12 @@
       "implemented_pandas": 174
     }
   },
+  "a_share50": {
+    "total": 50,
+    "status": {
+      "implemented_pandas": 50
+    }
+  },
   "jkp153": {
     "total": 153,
     "status": {

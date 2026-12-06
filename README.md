@@ -30,7 +30,7 @@ python -m pytest -q
 
 | Command | Purpose |
 |---|---|
-| `quant-lab coverage` | Print total and status counts for all four catalogs |
+| `quant-lab coverage` | Print total and status counts for all five factor/strategy catalogs |
 | `quant-lab catalog` | Regenerate `catalog/*.csv` and `coverage_summary.json` |
 | `quant-lab data-check CODES` | Read local cached OHLCV without network access |
 | `quant-lab research ...` | IC evaluation, time-split training, T+1 open execution and artifacts |
@@ -42,6 +42,7 @@ python -m pytest -q
 |---|---:|---|
 | WorldQuant Alpha101 / KunQuant expressions | [alpha101.csv](catalog/alpha101.csv) | 101 registered; 82 upstream expressions execute in local pandas; 19 require further formula/data verification |
 | KunQuant / Qlib Alpha158 | [alpha158.csv](catalog/alpha158.csv) | 174 outputs in the fixed default config (9 kbar + 15 price + 5 volume + 145 rolling); the historical name does not equal output count |
+| A-share research expansion 50 | [a_share_50.csv](catalog/a_share_50.csv) | 50 traceable daily candidates; full [0.95](catalog/a_share_dedup_095.csv) / [0.90](catalog/a_share_dedup_090.csv) and development-only [strict095](catalog/a_share_strict_dedup_095.csv) / [strict090](catalog/a_share_strict_dedup_090.csv) pools; empirical grading is separate from implementation status |
 | Jensen–Kelly–Pedersen JKP v0 | [jkp_153.csv](catalog/jkp_153.csv) | 153 official characteristics; 21 daily approximations, 10 input adapters (PIT flag required), 122 blocked by WRDS/Compustat/IBES/risk inputs |
 | 151 Trading Strategies | [strategies_151.csv](catalog/strategies_151.csv) | 151 numbered trading sections from the publisher TOC; representative stock signals and scenario adapters; cross-market strategies remain data-blocked |
 

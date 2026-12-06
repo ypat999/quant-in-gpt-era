@@ -49,8 +49,9 @@ class LongOnlyBacktest:
         rows = []
         holdings_rows = []
         previous_nav = cash
-        signal_dates = [d for d in dates if d in signals.index and signals.loc[d].notna().sum() >= self.min_names]
-        selected_signal_dates = signal_dates[::self.rebalance_period]
+        # Calendar-based rebalance slots: sparse signals skip a slot rather than
+        # silently compressing the interval between otherwise eligible dates.
+        selected_signal_dates = dates[::self.rebalance_period]
         signal_set = set(selected_signal_dates)
         self.trades = []
 

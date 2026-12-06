@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "correlation_method": "monthly cross-sectional Spearman on 200 evenly sampled stocks; mean absolute rho across development month-end dates",
+  "thresholds": [
+    0.95,
+    0.9
+  ],
+  "selection_rule": "Cross-generation clusters retain one legacy canonical factor; old candidates are ranked by development |HAC t|, |IC|, coverage, structure. New-only clusters use the same development rule. OOS fields never used. Strict pools additionally recompute legacy IC/HAC and require development-only coverage.",
+  "original_factor_count": 50,
+  "old_factor_scope": "20 Alpha101 + 14 Alpha158 representatives + 21 JKP local price/volume; 53 produced panels; untested old factors cannot be called unrelated",
+  "pools": {
+    "0.95": {
+      "file": "a_share_strict_dedup_095.csv",
+      "original_new_count": 50,
+      "selected_new_count": 46,
+      "removed_new_count": 4,
+      "selected_new": [
+        "ash_abnormal_volume_5_60",
+        "ash_amihud_change20",
+        "ash_amount_concentration20",
+        "ash_beta60",
+        "ash_close_location20",
+        "ash_close_location_change5_20",
+        "ash_coskew60",
+        "ash_distance_from_low60",
+        "ash_down_up_illiquidity60",
+        "ash_downside_beta60",
+        "ash_downside_illiquidity20",
+        "ash_downside_semivariance20",
+        "ash_drawdown_from_high60",
+        "ash_gap_continuation20",
+        "ash_garman_klass_vol20",
+        "ash_high_low_volume_return20",
+        "ash_intraday_reversal_5d",
+        "ash_kyle_lambda20",
+        "ash_lambda_surge_5_60",
+        "ash_limit_down_count20",
+        "ash_limit_up_count20",
+        "ash_log_volume_slope20",
+        "ash_logvol_volatility_5_60",
+        "ash_max_intraday_return20",
+        "ash_obv_efficiency20",
+        "ash_on_id_corr20",
+        "ash_on_id_divergence_5d",
+        "ash_overnight_reversal_20d",
+        "ash_overnight_reversal_5d",
+        "ash_overnight_vol20",
+        "ash_path_efficiency20",
+        "ash_path_efficiency60",
+        "ash_realized_kurt20",
+        "ash_realized_skew20",
+        "ash_residual_vol60",
+        "ash_return_autocorr20",
+        "ash_return_quantile05_60",
+        "ash_signed_amount_flow20",
+        "ash_signed_jump_asymmetry60",
+        "ash_trend_r2_60",
+        "ash_trend_slope20",
+        "ash_true_range_expansion_5_60",
+        "ash_upside_beta60",
+        "ash_upside_illiquidity20",
+        "ash_variance_ratio_5_60",
+        "ash_zero_return_ratio20"
+      ],
+      "removed_new": [
+        "ash_parkinson_vol20",
+        "ash_upside_semivariance20",
+        "ash_volume_cv20",
+        "ash_volume_return_corr20"
+      ],
+      "legacy_representatives": [
+        "CORD20",
+        "rmax5_21d"
+      ],
+      "cluster_count": 4,
+      "clusters": [
+        {
+          "cluster_id": "C001",
+          "members": [
+            "CORD20",
+            "ash_volume_return_corr20"
+          ],
+          "representative": "CORD20",
+          "edges": [
+            {
+              "left": "CORD20",
+              "right": "ash_volume_return_corr20",
+              "mean_abs_spearman": 0.9933945447979126
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "CORD20",
+              "kind": "old",
+              "selected": true,
+              "development_ic": -0.0452510078527724,
+              "development_hac_t": -11.833056004854608
+            },
+            {
+              "factor": "ash_volume_return_corr20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0491737204138686,
+              "development_hac_t": -12.317979515905646
+            }
+          ]
+        },
+        {
+          "cluster_id": "C004",
+          "members": [
+            "ash_amount_concentration20",
+            "ash_volume_cv20"
+          ],
+          "representative": "ash_amount_concentration20",
+          "edges": [
+            {
+              "left": "ash_amount_concentration20",
+              "right": "ash_volume_cv20",
+              "mean_abs_spearman": 0.9848684708164406
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "ash_amount_concentration20",
+              "kind": "new",
+              "selected": true,
+              "development_ic": -0.0432229166641116,
+              "development_hac_t": -12.381247623367951
+            },
+            {
+              "factor": "ash_volume_cv20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0376008391113385,
+              "development_hac_t": -10.863597490667386
+            }
+          ]
+        },
+        {
+          "cluster_id": "C016",
+          "members": [
+            "ash_garman_klass_vol20",
+            "ash_parkinson_vol20"
+          ],
+          "representative": "ash_garman_klass_vol20",
+          "edges": [
+            {
+              "left": "ash_garman_klass_vol20",
+              "right": "ash_parkinson_vol20",
+              "mean_abs_spearman": 0.9866399703823044
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "ash_garman_klass_vol20",
+              "kind": "new",
+              "selected": true,
+              "development_ic": -0.0751862984370262,
+              "development_hac_t": -9.40842157581543
+            },
+            {
+              "factor": "ash_parkinson_vol20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0750124935714446,
+              "development_hac_t": -9.219539942344351
+            }
+          ]
+        },
+        {
+          "cluster_id": "C046",
+          "members": [
+            "ash_upside_semivariance20",
+            "rmax5_21d"
+          ],
+          "representative": "rmax5_21d",
+          "edges": [
+            {
+              "left": "ash_upside_semivariance20",
+              "right": "rmax5_21d",
+              "mean_abs_spearman": 0.973687006144135
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "ash_upside_semivariance20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0763985756868696,
+              "development_hac_t": -11.589210053059816
+            },
+            {
+              "factor": "rmax5_21d",
+              "kind": "old",
+              "selected": true,
+              "development_ic": -0.0760626111258712,
+              "development_hac_t": -11.198811515262642
+            }
+          ]
+        }
+      ]
+    },
+    "0.90": {
+      "file": "a_share_strict_dedup_090.csv",
+      "original_new_count": 50,
+      "selected_new_count": 45,
+      "removed_new_count": 5,
+      "selected_new": [
+        "ash_abnormal_volume_5_60",
+        "ash_amihud_change20",
+        "ash_amount_concentration20",
+        "ash_beta60",
+        "ash_close_location20",
+        "ash_close_location_change5_20",
+        "ash_coskew60",
+        "ash_distance_from_low60",
+        "ash_down_up_illiquidity60",
+        "ash_downside_beta60",
+        "ash_downside_illiquidity20",
+        "ash_downside_semivariance20",
+        "ash_drawdown_from_high60",
+        "ash_gap_continuation20",
+        "ash_high_low_volume_return20",
+        "ash_intraday_reversal_5d",
+        "ash_kyle_lambda20",
+        "ash_lambda_surge_5_60",
+        "ash_limit_down_count20",
+        "ash_limit_up_count20",
+        "ash_log_volume_slope20",
+        "ash_logvol_volatility_5_60",
+        "ash_max_intraday_return20",
+        "ash_obv_efficiency20",
+        "ash_on_id_corr20",
+        "ash_on_id_divergence_5d",
+        "ash_overnight_reversal_20d",
+        "ash_overnight_reversal_5d",
+        "ash_overnight_vol20",
+        "ash_path_efficiency20",
+        "ash_path_efficiency60",
+        "ash_realized_kurt20",
+        "ash_realized_skew20",
+        "ash_residual_vol60",
+        "ash_return_autocorr20",
+        "ash_return_quantile05_60",
+        "ash_signed_amount_flow20",
+        "ash_signed_jump_asymmetry60",
+        "ash_trend_r2_60",
+        "ash_trend_slope20",
+        "ash_true_range_expansion_5_60",
+        "ash_upside_beta60",
+        "ash_upside_illiquidity20",
+        "ash_variance_ratio_5_60",
+        "ash_zero_return_ratio20"
+      ],
+      "removed_new": [
+        "ash_garman_klass_vol20",
+        "ash_parkinson_vol20",
+        "ash_upside_semivariance20",
+        "ash_volume_cv20",
+        "ash_volume_return_corr20"
+      ],
+      "legacy_representatives": [
+        "CORD20",
+        "rmax1_21d",
+        "rvol_21d"
+      ],
+      "cluster_count": 4,
+      "clusters": [
+        {
+          "cluster_id": "C001",
+          "members": [
+            "CORD20",
+            "ash_volume_return_corr20"
+          ],
+          "representative": "CORD20",
+          "edges": [
+            {
+              "left": "CORD20",
+              "right": "ash_volume_return_corr20",
+              "mean_abs_spearman": 0.9933945447979126
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "CORD20",
+              "kind": "old",
+              "selected": true,
+              "development_ic": -0.0452510078527724,
+              "development_hac_t": -11.833056004854608
+            },
+            {
+              "factor": "ash_volume_return_corr20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0491737204138686,
+              "development_hac_t": -12.317979515905646
+            }
+          ]
+        },
+        {
+          "cluster_id": "C004",
+          "members": [
+            "ash_amount_concentration20",
+            "ash_volume_cv20"
+          ],
+          "representative": "ash_amount_concentration20",
+          "edges": [
+            {
+              "left": "ash_amount_concentration20",
+              "right": "ash_volume_cv20",
+              "mean_abs_spearman": 0.9848684708164406
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "ash_amount_concentration20",
+              "kind": "new",
+              "selected": true,
+              "development_ic": -0.0432229166641116,
+              "development_hac_t": -12.381247623367951
+            },
+            {
+              "factor": "ash_volume_cv20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0376008391113385,
+              "development_hac_t": -10.863597490667386
+            }
+          ]
+        },
+        {
+          "cluster_id": "C016",
+          "members": [
+            "ash_garman_klass_vol20",
+            "ash_parkinson_vol20",
+            "rvol_21d"
+          ],
+          "representative": "rvol_21d",
+          "edges": [
+            {
+              "left": "ash_garman_klass_vol20",
+              "right": "ash_parkinson_vol20",
+              "mean_abs_spearman": 0.9866399703823044
+            },
+            {
+              "left": "ash_parkinson_vol20",
+              "right": "rvol_21d",
+              "mean_abs_spearman": 0.911740262566874
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "ash_garman_klass_vol20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0751862984370262,
+              "development_hac_t": -9.40842157581543
+            },
+            {
+              "factor": "ash_parkinson_vol20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0750124935714446,
+              "development_hac_t": -9.219539942344351
+            },
+            {
+              "factor": "rvol_21d",
+              "kind": "old",
+              "selected": true,
+              "development_ic": -0.0697480912681028,
+              "development_hac_t": -8.844703754989643
+            }
+          ]
+        },
+        {
+          "cluster_id": "C046",
+          "members": [
+            "ash_upside_semivariance20",
+            "rmax1_21d",
+            "rmax5_21d"
+          ],
+          "representative": "rmax1_21d",
+          "edges": [
+            {
+              "left": "ash_upside_semivariance20",
+              "right": "rmax1_21d",
+              "mean_abs_spearman": 0.9228876532002792
+            },
+            {
+              "left": "ash_upside_semivariance20",
+              "right": "rmax5_21d",
+              "mean_abs_spearman": 0.973687006144135
+            }
+          ],
+          "members_detail": [
+            {
+              "factor": "ash_upside_semivariance20",
+              "kind": "new",
+              "selected": false,
+              "development_ic": -0.0763985756868696,
+              "development_hac_t": -11.589210053059816
+            },
+            {
+              "factor": "rmax1_21d",
+              "kind": "old",
+              "selected": true,
+              "development_ic": -0.0699209137111913,
+              "development_hac_t": -11.685842987862898
+            },
+            {
+              "factor": "rmax5_21d",
+              "kind": "old",
+              "selected": false,
+              "development_ic": -0.0760626111258712,
+              "development_hac_t": -11.198811515262642
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sample_scope": "factor/correlation/IC signal dates and coverage through 2024-12-23; T+6 label exits may complete through 2024-12-31; no 2025+ data",
+  "coverage_scope": "development month-end x 200 correlation stocks; not full-sample coverage",
+  "correlation_sample": {
+    "max_month": "2024-12-23",
+    "month_end_count": 84,
+    "codes": 200,
+    "min_samples": 30,
+    "strict_end": "2024-12-23",
+    "label_scope": "signals/factors/correlation <=2024-12-23; T+6 exits may complete through 2024-12-31 only; no 2025+ prices"
+  }
+}

@@ -32,6 +32,7 @@ def test_catalog_cli(tmp_path):
     summary = json.loads((ROOT / "catalog" / "coverage_summary.json").read_text(encoding="utf-8"))
     assert summary["alpha101"]["total"] == 101
     assert summary["alpha158"]["total"] == 174
+    assert summary["a_share50"]["total"] == 50
     assert summary["jkp153"]["total"] == 153
     assert summary["strategies151"]["total"] == 151
 
