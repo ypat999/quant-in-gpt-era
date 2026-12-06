@@ -581,6 +581,8 @@ python scripts/build_long_cycle_report.py
 
 固定代表标的不是历史完整 PIT 主题成分；部分 ETF 在 2018 年后才上市，早期行业/财务覆盖不完整。最新观察清单按各资产自身最后有效交易日生成，ETF 与股票日期可能不同；有效因子票数不足时不得把排名视为强信号。
 
+市场状态切换实验使用 `scripts/regime_switch_backtest.py`：以沪深300的MA200、20日收益、20日波动和60日回撤定义 risk_on/range/risk_off，波动阈值只取训练期 q70；每个状态下的候选组合也只按训练期表现映射，2022–2026 冻结测试。结果保存在 `artifacts/regime_switch/regime_summary.csv`、`regime_mapping.json`、`latest_regime.csv` 和 `regime_report.html`。ETF 状态切换在测试期优于固定组合且双倍成本后仍为正；股票状态切换未改善。状态分组训练收益是选择评分，不是独立扣费组合净值，候选单因子搜索也有多重比较偏差，不能据此直接实盘。
+
 ## 9. 后续建议
 
 若需要频繁做批量因子实验，下一步可增加统一 YAML 配置，将因子名称、参数、方向、预处理、训练窗口、调仓周期和费用集中声明，并支持多组参数的批量运行与结果索引。当前先通过 Python API 或 `run_research()` 组合即可。
