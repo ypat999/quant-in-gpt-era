@@ -34,6 +34,19 @@ def test_all_upstream_expressions_execute():
     assert all(np.isfinite(frame.to_numpy()[~np.isnan(frame.to_numpy())]).all() for frame in result.values())
 
 
+def test_nullable_panels_and_zero_denominator_do_not_break_expressions():
+    data = panel(80, 3)
+    data["volume"] = data["volume"].astype("Int64")
+    data["volume"].iloc[3:6, 1] = pd.NA
+    data["amount"] = data["amount"].astype("Float64")
+    data["amount"].iloc[8:11, 2] = pd.NA
+    result = compute_alpha101(data, names=["alpha005", "alpha032", "alpha066"])
+    assert set(result) == {"alpha005", "alpha032", "alpha066"}
+    for frame in result.values():
+        values = frame.to_numpy(dtype=float)
+        assert not np.isinf(values[np.isfinite(values)]).any()
+
+
 def test_alpha012_exact_sign_delta_case():
     dates = pd.bdate_range("2024-01-01", periods=4)
     columns = ["A"]

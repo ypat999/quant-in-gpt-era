@@ -132,6 +132,28 @@ def as_frame(value: Any, index: pd.Index, columns: pd.Index) -> pd.DataFrame:
     raise TypeError(f"cannot convert {type(value)} to panel")
 
 
+def _numeric(value):
+    """Normalize nullable/object panels before rolling pandas operations."""
+    if isinstance(value, pd.DataFrame):
+        return value.apply(pd.to_numeric, errors="coerce").astype(float)
+    if isinstance(value, pd.Series):
+        return pd.to_numeric(value, errors="coerce").astype(float)
+    return value
+
+
+def _divide(left, right):
+    if isinstance(left, pd.DataFrame) or isinstance(right, pd.DataFrame):
+        result = left / right
+        return result.replace([np.inf, -np.inf], np.nan)
+    if isinstance(right, (int, float, np.number)) and right == 0:
+        return np.nan
+    try:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return left / right
+    except ZeroDivisionError:
+        return np.nan
+
+
 def _binary_frames(fn: Callable, left, right, index, columns):
     if isinstance(left, Node) or isinstance(right, Node):
         left = evaluate(left, {}, index, columns) if isinstance(left, Node) else left
@@ -216,9 +238,13 @@ def evaluate(node: Any, data: dict[str, pd.DataFrame], index: pd.Index | None = 
             value = arg
         args.append(value)
     op = node.op
+    if op not in {"LessThan", "LessThanConst", "GreaterThan", "GreaterThanConst",
+                  "Equals", "EqualsConst", "NotEquals", "GreaterEqual",
+                  "GreaterEqualConst", "LessEqual", "LessEqualConst", "And", "Or", "Not"}:
+        args = [_numeric(arg) for arg in args]
     if op in {"Add", "Sub", "Mul", "Div", "Pow"}:
         symbol = {"Add": lambda a, b: a + b, "Sub": lambda a, b: a - b,
-                  "Mul": lambda a, b: a * b, "Div": lambda a, b: a / b,
+                  "Mul": lambda a, b: a * b, "Div": _divide,
                   "Pow": lambda a, b: a ** b}[op]
         return _binary_frames(symbol, args[0], args[1], index, columns)
     if op in {"AddConst", "SubConst", "MulConst", "DivConst", "SubConstReverse"}:
@@ -226,7 +252,7 @@ def evaluate(node: Any, data: dict[str, pd.DataFrame], index: pd.Index | None = 
         if op == "AddConst": return value + constant
         if op == "SubConst": return value - constant
         if op == "MulConst": return value * constant
-        if op == "DivConst": return value / constant
+        if op == "DivConst": return _divide(value, constant)
         return constant - value
     if op in {"LessThan", "LessThanConst", "GreaterThan", "GreaterThanConst",
               "Equals", "EqualsConst", "NotEquals", "GreaterEqual", "GreaterEqualConst",
@@ -252,6 +278,7 @@ def evaluate(node: Any, data: dict[str, pd.DataFrame], index: pd.Index | None = 
         condition, when_true, when_false = args
         if not isinstance(condition, pd.DataFrame):
             condition = as_frame(condition, index, columns)
+        condition = condition.fillna(False).astype(bool)
         true_frame = as_frame(when_true, condition.index, condition.columns)
         false_frame = as_frame(when_false, condition.index, condition.columns)
         return true_frame.where(condition.fillna(False), false_frame)

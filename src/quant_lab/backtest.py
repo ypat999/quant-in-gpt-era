@@ -30,7 +30,8 @@ class LongOnlyBacktest:
         return commission + stamp + transfer
 
     def run(self, signals: pd.DataFrame, open_prices: pd.DataFrame,
-            close_prices: pd.DataFrame) -> dict[str, pd.DataFrame]:
+            close_prices: pd.DataFrame, exposure: pd.Series | None = None,
+            signal_dates: pd.DatetimeIndex | None = None) -> dict[str, pd.DataFrame]:
         dates = close_prices.index.sort_values()
         if len(dates) < 3:
             raise ValueError("at least three trading dates are required")
@@ -46,13 +47,17 @@ class LongOnlyBacktest:
         sell_review_done: set[str] = set()
         plan_active = False
         target_value: float | None = None
+        target_exposure = 1.0
         rows = []
         holdings_rows = []
         previous_nav = cash
         # Calendar-based rebalance slots: sparse signals skip a slot rather than
         # silently compressing the interval between otherwise eligible dates.
-        selected_signal_dates = dates[::self.rebalance_period]
+        selected_signal_dates = (dates[::self.rebalance_period] if signal_dates is None
+                                 else pd.DatetimeIndex(signal_dates).intersection(dates))
         signal_set = set(selected_signal_dates)
+        exposure_by_date = (exposure.reindex(dates).ffill().fillna(1.0)
+                            if exposure is not None else pd.Series(1.0, index=dates))
         self.trades = []
 
         for i, date in enumerate(dates):
@@ -65,7 +70,8 @@ class LongOnlyBacktest:
                 target_set = set(target_codes)
                 if target_value is None:
                     raw_equity = cash + float((shares * executable_price.fillna(last_close).fillna(0)).sum())
-                    target_value = raw_equity / max(1, len(target_codes))
+                    target_value = (raw_equity * target_exposure /
+                                    max(1, len(target_codes)))
                 slippage = self.settings.slippage_bps / 10_000.0
 
                 # Sell positions absent from the target or above their fixed quota.
@@ -103,6 +109,9 @@ class LongOnlyBacktest:
                         sell_review_done.add(code)
 
                 for code in target_codes:
+                    if target_value is not None and target_value <= 0:
+                        target_quantities[code] = 0.0
+                        continue
                     price = executable_price.get(code, np.nan)
                     if not np.isfinite(price) or price <= 0:
                         continue
@@ -174,7 +183,11 @@ class LongOnlyBacktest:
                     target_quantities = {}
                     sell_review_done = set()
                     raw_equity = cash + float((shares * closes.fillna(last_close).fillna(0)).sum())
-                    target_value = raw_equity / len(target_codes)
+                    target_value = (raw_equity * float(exposure_by_date.get(date, 1.0)) /
+                                    len(target_codes))
+                    # Keep the signal-close exposure fixed while delayed orders
+                    # complete; execution-day features would be look-ahead.
+                    target_exposure = float(exposure_by_date.get(date, 1.0))
                     plan_active = True
 
         equity = pd.DataFrame(rows).set_index("date")

@@ -583,6 +583,41 @@ python scripts/build_long_cycle_report.py
 
 市场状态切换实验使用 `scripts/regime_switch_backtest.py`：以沪深300的MA200、20日收益、20日波动和60日回撤定义 risk_on/range/risk_off，波动阈值只取训练期 q70；每个状态下的候选组合也只按训练期表现映射，2022–2026 冻结测试。结果保存在 `artifacts/regime_switch/regime_summary.csv`、`regime_mapping.json`、`latest_regime.csv` 和 `regime_report.html`。ETF 状态切换在测试期优于固定组合且双倍成本后仍为正；股票状态切换未改善。状态分组训练收益是选择评分，不是独立扣费组合净值，候选单因子搜索也有多重比较偏差，不能据此直接实盘。
 
+### ETF 滚动多因子预测基线
+
+为避免继续从数百个因子中按训练/测试收益挑选组合，`quant_lab.etf_model` 固定使用 20/60/120 日动量、跳过最近 5 日的 5–20 日动量、20 日均线偏离、20 日波动、20 日振幅和成交额变化 8 个特征，在每个截面上转为百分位，并用 Ridge 预测相对同池 ETF 的下一期收益。`scripts/etf_walk_forward.py` 按年度扩展窗口滚动训练，2022–2026 依次样本外预测；训练标签必须在验证年度开始前结束，避免跨年持有期泄漏。
+
+```powershell
+$env:PYTHONPATH = "src"
+python scripts/etf_walk_forward.py --end 2026-12-04
+python scripts/build_etf_model_report.py
+```
+
+信号为每周最后一个实际交易日收盘，下一交易日开盘执行；标签为本次信号后首个开盘到下一信号后首个开盘的收益，节假日不会破坏持有期定义。风险状态只在信号日收盘确定，仓位在次日开盘执行；`risk_on/range/risk_off` 的预设总仓位为 100%/60%/30%，不是指数次日涨跌预测，也不是测试期优化出的比例。`LongOnlyBacktest.run()` 现在支持显式 `signal_dates` 和信号日 `exposure`，并修复了零仓位目标被误判为未完成订单的问题。
+
+2022–2026 基线结果：周频 Rank IC 均值约 0.003、ICIR 约 0.009，Top5 每周相对ETF池平均超额约 0.024%；满仓账户累计 −6.7%、Sharpe −0.06、最大回撤 43.7%，风险控仓账户累计 +5.9%、Sharpe 0.07、最大回撤 32.1%，双倍成本满仓账户为 −24.8%（最低佣金也同步加倍）。因此该版本**未达到可靠预测或实盘门槛**，不能因风险控仓降低回撤就宣称 alpha 有效。年度 IC 与收益、模型系数、逐周预测和交易明细均保存在 `artifacts/etf_walk_forward/`，HTML 报告为 `etf_model_report.html`，最新观察名单为 `latest_targets.csv`。
+
+本地基金历史存在大量重复行和未复权份额折算缺口；加载时按日期去重，模型另将开盘/前收偏离超过 25% 的事件近似视为份额事件并调整此前 OHLC，事件写入 `data_event_audit.csv`。该比率不是官方复权因子，也不含完整分红再投资收益；正式使用前必须核对基金公告。当前 25 只 ETF/LOF 仍是固定主题代表而非历史 PIT 全市场池，存在主题选择、上市时间和幸存者偏差。ETF/LOF 费用、涨跌停与溢价约束也仍需按品种细化。不得根据本轮测试结果再次回头调整特征或风险比例并称为独立样本外验证。
+
+### 全因子百科与扩大组合实验
+
+`catalog/factor_encyclopedia.csv` 覆盖注册表全部 **528 个唯一因子**，保留公式、来源、输入、主题和目录状态，并逐项追加：`scenario`（适用场景）、`suitable_regimes`（适合的市场状态）、`profit_logic`（潜在收益与亏损机制）、`failure_modes`（失效环境）、`recommended_use`（研究用法）、`etf_prior`（ETF 适用性）、`information_source`、`data_moat`（信息/数据壁垒）和 `novelty_note`（新颖性与同质化提示）。这些是研究假设，不是已验证盈亏或目标收益率。`scripts/build_factor_encyclopedia.py` 生成可按关键词、因子族、主题、用途、ETF 适用性和运行状态筛选的 `factor_encyclopedia.html`；本次 ETF 实测覆盖与 IC 在 `artifacts/etf_full_factors/factor_encyclopedia.csv`。
+
+```powershell
+$env:PYTHONPATH = "src"
+python scripts/etf_full_factor_research.py --end 2026-12-04
+python scripts/build_factor_encyclopedia.py
+python scripts/build_etf_full_factor_report.py
+```
+
+全量实验尝试 431 个有计算入口的因子，最终 **353 个产出面板、78 个因缺少输入而失败**；另有 97 个 JKP 注册项处于 `blocked_data`，不会伪造。78 个运行错误在表达式引擎修复后全部为 `MissingInputsError`，主要缺行业/市值、PIT 财务、涨跌停参考、公告、股东或高频数据。按分析区间覆盖≥2%、至少40个有效横截面日的宽松门槛，345 个因子可进入后续统计；这不等于有效或低相关。
+
+年度组合在每个训练窗口内按周频 Rank IC 的方向和 `|IC|×√周数` 评分，至少40个有效周且 |IC|≥0.005；单族最多20个，训练周截面 rank 相关绝对值≥0.95 去重，最多60个。`ensemble` 使用前30个等权方向集成，`ridge60` 使用最多60个 Ridge；缺失 rank 只在至少1/3因子有效时以中性0处理。2022–2026 完整修复版结果：30因子集成满仓累计 **+12.3%**、Sharpe 0.11、最大回撤35.0%，风险控仓 **+16.8%**、Sharpe 0.21、回撤28.9%，双倍成本 **−9.0%**；60因子 Ridge **+2.9%**、Sharpe 0.03。2022/2023/2024/2025/2026 集成满仓收益约 −1.4%/−13.6%/−6.0%/+31.2%/+6.9%，2025年贡献突出且年度 IC 不稳。
+
+**关键警示：**首次运行因17个 Alpha101 表达式类型/除零错误未修复，候选集不同，曾得到较好的累计收益；修复后这些因子进入训练排序，最终结果明显回落。这说明从数百个因子中按训练 IC 选60个仍有显著选择不稳定和多重比较风险，不能将任一版本的较好结果当成稳健 alpha。测试期描述 IC 仅用于百科的本次数据审计，不参与年度选择；但历史测试区间已被多轮实验查看，也不是全新独立样本。下一步应冻结当前规则、扩大历史 PIT ETF 池并做前瞻纸面跟踪，而不是继续根据同一段测试结果调整因子数量、阈值或权重。
+
+表达式引擎同步修复了可空 `pd.NA`/object 面板的数值规范化、布尔条件和除零行为，并增加回归测试；不改变公式含义或因子方向。`scripts/merge_etf_factor_cache.py` 仅用于将修复后重算的 Alpha101 合并到现有 NPZ 缓存，避免重复全量计算。
+
 ## 9. 后续建议
 
 若需要频繁做批量因子实验，下一步可增加统一 YAML 配置，将因子名称、参数、方向、预处理、训练窗口、调仓周期和费用集中声明，并支持多组参数的批量运行与结果索引。当前先通过 Python API 或 `run_research()` 组合即可。
