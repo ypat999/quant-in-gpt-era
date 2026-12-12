@@ -618,6 +618,25 @@ python scripts/build_etf_full_factor_report.py
 
 表达式引擎同步修复了可空 `pd.NA`/object 面板的数值规范化、布尔条件和除零行为，并增加回归测试；不改变公式含义或因子方向。`scripts/merge_etf_factor_cache.py` 仅用于将修复后重算的 Alpha101 合并到现有 NPZ 缓存，避免重复全量计算。
 
+### 前沿论文追踪与机制测试
+
+`catalog/priority_papers_2026.csv` 维护 10 项优先研究：A 股机器学习（Leippold/Wang/Zhou, JFE 2022）、A 股 MAX（Gao/Han/Xiong 2021）、波动管理（Wang/Li 2024）、因子动量（Ma/Liao/Jiang 2024）、A 股异常与残差动量（Jansen/Swinkels/Zhou 2021）、稳定换手动量（Zhang/Chen/Xu 2025）、TRA（KDD 2021）、DDG-DA（AAAI 2022）、MASTER（AAAI 2024）和 AlphaGen（KDD 2023）。每项含 DOI/原文、官方代码、数据需求、复现状态和限制。`scripts/paper_methods_backtest.py` 中的 `PAPERS` 另保留筛选队列，二者不应混为“已复现论文数量”。
+
+```powershell
+$env:PYTHONPATH = "src"
+python scripts/paper_methods_backtest.py --universe etf
+python scripts/paper_methods_backtest.py --universe stock --stock-size 500 --output-dir artifacts/paper_methods_hs
+python scripts/build_paper_research_report.py
+```
+
+统一测试为周频信号、下一交易日开盘执行、ETF/股票分别最多5/20只、同一开盘到开盘标签和费用模型。股票样本是固定种子抽取的沪深普通股票（00/30/60/68开头），不是 PIT 全市场；保留至少250根历史记录且不要求最近更新，以避免主动删除停止更新的股票。仍缺少完整 ST、历史涨跌停、退市、行业/规模中性化和精确冲击成本。
+
+首轮混合北交所/新三板及低价股的结果出现很高的 Amihud/MAX 收益；限定沪深普通股票、价格与成交额过滤并做近似缺口调整后显著回落。以修正版为准：Amihud 累计 +39.6%、Sharpe 0.33、最大回撤39.8%，低下行波动 +20.8%、Sharpe 0.25，MAX +11.7%、Sharpe 0.14，GBRT −11.6%；多数动量、残差动量和路径稳定性周频多头为负。MAX、GBRT 的周均 IC 仍为正，但 Top20 扣费组合兑现较差，不能把 IC 直接转换成可交易收益。
+
+事件股剔除与双倍成本压力测试进一步显示：剔除三只待审计事件股后，Amihud 累计 +51.4%、Sharpe 0.41，并未依赖这三只股票；Amihud/低波动/MAX/GBRT 双倍成本累计分别约 +41.6%/+9.9%/−9.2%/−21.0%。因此 MAX 与 GBRT 的周频组合对成本敏感，低波动和非流动性更值得继续做容量、规模、行业与价格暴露检验；Amihud 的高收益仍不能直接解释为可捕获 alpha。
+
+上述结果只是受论文启发的机制筛查，不是逐字复现，也不是独立样本外证据。论文原有的月频多空、风险模型、财务特征、收盘前成交、中性化和组合优化大多未复制；2022–2026 已被此前多轮实验查看。TRA、DDG-DA、MASTER 和 AlphaGen 尚未训练，HIST/LSR-IGRU/文本情感/分钟 RL 因 PIT 概念、文本、关系或分钟数据未就绪而暂缓。下一步先做事件股剔除、双倍成本、规模/行业/流动性中性化和同一基准的波动管理 overlay，再进入 Qlib 深度模型复现；禁止用测试集反复选择论文、因子或参数。
+
 ## 9. 后续建议
 
 若需要频繁做批量因子实验，下一步可增加统一 YAML 配置，将因子名称、参数、方向、预处理、训练窗口、调仓周期和费用集中声明，并支持多组参数的批量运行与结果索引。当前先通过 Python API 或 `run_research()` 组合即可。
