@@ -137,3 +137,7 @@ $python='C:\Users\ypat\AppData\Local\Temp\quant-lab-venv\Scripts\python.exe'
 ```powershell
 & $python scripts/manipulation_recent_scan.py --verify --verify-limit 600
 ```
+
+## 名单事后核验（补记）
+
+本文写作时没有未来样本；随后已用 2026-12-14 至 12-16 三个交易日对本名单做了首次事后核验：核心 41 只中位 −0.33%，未跑赢沪深300，"优先-初段进攻确认"层表现最弱，常友科技触发失效规则。结果与 v3 改进输入见 [阶段六](06_postlist_review_20261216.md)。
